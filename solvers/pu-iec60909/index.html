@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Per-Unit & IEC 60909 Fault Calculator — AIR GridLab</title>
+  <meta name="description" content="Free 100% client-side Per-Unit Base Converter and IEC 60909-0 symmetrical three-phase short-circuit calculator by AIR | Power Engineering." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #0C1A30;
+      --bg-surface: #0F172A;
+      --bg-card: #102A43;
+      --bg-input: #0B1629;
+      --border: rgba(125, 224, 212, 0.16);
+      --border-strong: rgba(13, 148, 136, 0.45);
+      --teal-primary: #0D9488;
+      --teal-emerald: #00A88F;
+      --teal-bright: #14B8A6;
+      --aqua: #7DE0D4;
+      --amber: #D97706;
+      --amber-bright: #F59E0B;
+      --amber-soft: rgba(217, 119, 6, 0.16);
+      --red-alert: #EF4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --radius: 14px;
+      --max-w: 1320px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 85% 6%, rgba(13, 148, 136, 0.15), transparent 34%),
+        linear-gradient(rgba(125, 224, 212, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125, 224, 212, 0.025) 1px, transparent 1px);
+      background-size: auto, 40px 40px, 40px 40px;
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Navigation Bar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(12, 26, 48, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0D9488, #0F766E);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 16px rgba(13, 148, 136, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-divider { color: var(--text-dim); font-weight: 400; }
+    .brand-sub { color: var(--aqua); font-weight: 600; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover { color: var(--text-main); }
+
+    .nav-cta {
+      padding: 7px 13px;
+      border-radius: 8px;
+      background: rgba(13, 148, 136, 0.16);
+      border: 1px solid var(--border-strong);
+      color: var(--aqua) !important;
+      font-weight: 600;
+    }
+
+    /* Header */
+    .solver-header {
+      padding: 28px 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .breadcrumb {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--aqua);
+      margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .solver-header h1 {
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .solver-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 740px;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-outline {
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      background: rgba(16, 42, 67, 0.85);
+      border: 1px solid var(--border-strong);
+      color: var(--aqua);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: rgba(13, 148, 136, 0.25);
+      transform: translateY(-1px);
+    }
+
+    /* Mode Tabs */
+    .tab-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text-main); }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--teal-primary), var(--teal-emerald));
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 22px;
+      align-items: start;
+      padding-bottom: 42px;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(16, 42, 67, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .panel-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--aqua);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Presets */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(11, 22, 41, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--teal-bright);
+      background: rgba(13, 148, 136, 0.14);
+    }
+
+    .preset-btn.active {
+      border-color: var(--teal-bright);
+      background: rgba(13, 148, 136, 0.22);
+      box-shadow: inset 0 0 0 1px rgba(125, 224, 212, 0.25);
+    }
+
+    .preset-name { display: block; font-size: 0.82rem; font-weight: 700; }
+    .preset-meta {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Collapsible Component Blocks */
+    .block-box {
+      background: rgba(11, 22, 41, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 11px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+    }
+
+    .block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .block-head-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--aqua);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input[type="checkbox"] {
+      accent-color: var(--teal-bright);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .block-fields.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* Input Rows */
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .field-row:last-child { margin-bottom: 0; }
+
+    .field-label {
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .field-sub {
+      display: block;
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    .num-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+
+    .num-wrap input[type="number"],
+    .num-wrap select {
+      width: 78px;
+      background: transparent;
+      border: none;
+      color: var(--aqua);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: right;
+      outline: none;
+    }
+
+    .num-wrap select {
+      width: 96px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .num-wrap select option {
+      background: #0F172A;
+      color: #F8FAFC;
+    }
+
+    .num-unit {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      min-width: 24px;
+    }
+
+    .freq-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: 130px;
+    }
+
+    .freq-btn {
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .freq-btn.active {
+      background: var(--teal-primary);
+      border-color: var(--teal-bright);
+      color: #ffffff;
+    }
+
+    /* Right Stage */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .status-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: rgba(13, 148, 136, 0.14);
+      font-size: 0.9rem;
+    }
+
+    .status-banner.warn {
+      border-color: rgba(217, 119, 6, 0.55);
+      background: var(--amber-soft);
+      color: #FDE68A;
+    }
+
+    .status-banner.critical {
+      border-color: rgba(239, 68, 68, 0.6);
+      background: var(--red-soft);
+      color: #FECACA;
+    }
+
+    .status-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(12, 26, 48, 0.65);
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(180deg, rgba(16, 42, 67, 0.9), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+
+    .kpi-card.alert { border-color: rgba(217, 119, 6, 0.6); }
+    .kpi-card.danger { border-color: rgba(239, 68, 68, 0.65); }
+
+    .kpi-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.42rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .kpi-value.teal { color: var(--aqua); }
+    .kpi-value.amber { color: var(--amber-bright); }
+    .kpi-value.red { color: #F87171; }
+
+    .kpi-sub {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Charts */
+    .chart-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 16px 8px;
+    }
+
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+
+    .chart-title { font-size: 0.96rem; font-weight: 700; }
+    .chart-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .plot-box { width: 100%; height: 300px; }
+    .plot-box.compact { height: 240px; }
+
+    /* Breakdown Table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 6px;
+    }
+
+    .data-table th, .data-table td {
+      text-align: right;
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .data-table th:first-child, .data-table td:first-child {
+      text-align: left;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .data-table th {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--aqua);
+      background: rgba(11, 22, 41, 0.7);
+    }
+
+    .data-table tr.total-row td {
+      font-weight: 700;
+      color: var(--aqua);
+      border-top: 1px solid var(--border-strong);
+      border-bottom: none;
+    }
+
+    /* Per-Unit Tab Grid */
+    .pu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+      padding-bottom: 36px;
+    }
+
+    .pu-result-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(11, 22, 41, 0.85);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .pu-result-box.single { grid-template-columns: 1fr; }
+
+    .pu-res-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .pu-res-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--aqua);
+      margin-top: 2px;
+    }
+
+    .pu-res-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip-btn {
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--teal-bright);
+      color: var(--aqua);
+    }
+
+    /* Equations Drawer */
+    details.equations-drawer {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+    }
+
+    details.equations-drawer summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--aqua);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.equations-drawer summary::-webkit-details-marker { display: none; }
+
+    .eq-content {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    .eq-block {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin: 8px 0;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+
+    .eq-content h4 { color: var(--text-main); font-size: 0.9rem; margin-bottom: 6px; }
+    .eq-content ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+    /* Companion Bar & Footer */
+    .companion-bar {
+      background: linear-gradient(135deg, rgba(16, 42, 67, 0.92), rgba(13, 148, 136, 0.16));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .companion-bar h3 { font-size: 1.05rem; margin-bottom: 3px; }
+    .companion-bar p { font-size: 0.88rem; color: var(--text-muted); }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--teal-primary), var(--teal-emerald));
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .disclaimer {
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: #FDE68A;
+      font-size: 0.82rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 0 32px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .tagline {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--aqua);
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 1040px) {
+      .workspace { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .eq-content { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links a:not(.nav-cta) { display: none; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .plot-box { height: 255px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../../" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F8FAFC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12c2.2-6 4.4-6 6.6 0s4.4 6 6.6 0 4.4-6 6.8 0" />
+          </svg>
+        </span>
+        <span>AIR <span class="brand-divider">|</span> <span class="brand-sub">GridLab</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Solver Navigation">
+        <a href="../../">← All Solvers</a>
+        <a href="https://www.linkedin.com/company/airforpulse/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="https://airpulse.substack.com/s/air-matlab" target="_blank" rel="noopener" class="nav-cta">AIR MATLAB ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Page Header -->
+    <section class="solver-header">
+      <div>
+        <div class="breadcrumb">
+          <a href="../../">AIR GridLab</a>
+          <span>/</span>
+          <span>SOLVER 02 • FAULTS &amp; BASES</span>
+        </div>
+        <h1>Per-Unit &amp; IEC 60909 Fault Calculator</h1>
+        <p>
+          Instant three-phase symmetrical short-circuit screening per IEC 60909-0 (with transformer K<sub>T</sub> correction, peak current i<sub>p</sub>, and breaker rating check) plus a fast Per-Unit base &amp; impedance converter.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="btnReset" class="btn-outline" type="button">↺ Reset Preset</button>
+        <button id="btnCsv" class="btn-outline" type="button">⬇ Export CSV</button>
+      </div>
+    </section>
+
+    <!-- Mode Switcher -->
+    <div class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="iec" role="tab" aria-selected="true">
+        1. IEC 60909 Short-Circuit (3-Phase)
+      </button>
+      <button type="button" class="tab-btn" data-tab="pu" role="tab" aria-selected="false">
+        2. Per-Unit Base &amp; Impedance Converter
+      </button>
+    </div>
+
+    <!-- TAB 1: IEC 60909 SHORT-CIRCUIT CALCULATOR -->
+    <div id="tab-iec" class="tab-pane active">
+      <section class="workspace">
+        <!-- Left Rail Inputs -->
+        <aside class="panel" aria-label="IEC 60909 Network Parameters">
+          <div class="panel-title">
+            <span>Network Presets</span>
+            <span>Click to Load</span>
+          </div>
+
+          <div class="preset-grid">
+            <button type="button" class="preset-btn active" data-preset="mv33">
+              <span class="preset-name">33 kV Collector</span>
+              <span class="preset-meta">Grid + 100 MVA Tx + 3 km</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="mv11">
+              <span class="preset-name">11 kV Industrial</span>
+              <span class="preset-meta">Grid + 20 MVA Tx + 1.5 km</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="hv132">
+              <span class="preset-name">132 kV Sub</span>
+              <span class="preset-meta">6 GVA Grid + 10 km OHL</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="ehv400">
+              <span class="preset-name">400 kV EHV Bus</span>
+              <span class="preset-meta">25 GVA Grid Bus Direct</span>
+            </button>
+          </div>
+
+          <!-- Block 1: Fault Bus & Grid Source -->
+          <div class="block-box">
+            <div class="block-head">
+              <span class="block-head-title">1. Fault Bus &amp; Upstream Grid (Q)</span>
+            </div>
+
+            <div class="field-row">
+              <label class="field-label" for="inUn">Nominal Voltage (U<sub>n</sub>)</label>
+              <span class="num-wrap">
+                <input id="inUn" type="number" min="0.4" max="765" step="0.1" value="33" />
+                <span class="num-unit">kV</span>
+              </span>
+            </div>
+
+            <div class="field-row">
+              <span class="field-label">Grid Frequency (f<sub>0</sub>)</span>
+              <div class="freq-toggle">
+                <button type="button" id="f50" class="freq-btn active">50 Hz</button>
+                <button type="button" id="f60" class="freq-btn">60 Hz</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label class="field-label" for="inC">
+                Voltage Factor (c)
+                <span class="field-sub">IEC 60909 Table 1</span>
+              </label>
+              <span class="num-wrap">
+                <select id="inC">
+                  <option value="1.10" selected>1.10 (c_max)</option>
+                  <option value="1.05">1.05 (LV max)</option>
+                  <option value="1.00">1.00 (c_min)</option>
+                  <option value="0.95">0.95 (LV min)</option>
+                </select>
+              </span>
+            </div>
+
+            <div class="field-row">
+              <label class="field-label" for="inSkQ">Upstream Fault Level (S&Prime;<sub>kQ</sub>)</label>
+              <span class="num-wrap">
+                <input id="inSkQ" type="number" min="10" max="100000" step="50" value="2500" />
+                <span class="num-unit">MVA</span>
+              </span>
+            </div>
+
+            <div class="field-row">
+              <label class="field-label" for="inRxQ">Upstream Grid R<sub>Q</sub>/X<sub>Q</sub></label>
+              <span class="num-wrap">
+                <input id="inRxQ" type="number" min="0.01" max="1.0" step="0.01" value="0.10" />
+                <span class="num-unit">pu</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Block 2: Step-Down Transformer -->
+          <div class="block-box">
+            <div class="block-head">
+              <span class="block-head-title">2. Step-Down Transformer (T)</span>
+              <label class="toggle-label">
+                <input id="chkTx" type="checkbox" checked /> Include
+              </label>
+            </div>
+            <div id="txFields" class="block-fields">
+              <div class="field-row">
+                <label class="field-label" for="inSrT">Rated Power (S<sub>rT</sub>)</label>
+                <span class="num-wrap">
+                  <input id="inSrT" type="number" min="0.1" max="2000" step="1" value="100" />
+                  <span class="num-unit">MVA</span>
+                </span>
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="inUkr">Impedance Voltage (u<sub>kr</sub>)</label>
+                <span class="num-wrap">
+                  <input id="inUkr" type="number" min="2" max="25" step="0.5" value="12.0" />
+                  <span class="num-unit">%</span>
+                </span>
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="inPkrT">Copper Load Loss (P<sub>krT</sub>)</label>
+                <span class="num-wrap">
+                  <input id="inPkrT" type="number" min="0" max="10000" step="10" value="350" />
+                  <span class="num-unit">kW</span>
+                </span>
+              </div>
+              <div class="field-row">
+                <label class="toggle-label">
+                  <input id="chkKT" type="checkbox" checked /> Apply IEC 60909 K<sub>T</sub> Factor
+                </label>
+                <span id="lblKT" style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--aqua);">K_T = 0.9748</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Block 3: Cable / Overhead Line -->
+          <div class="block-box">
+            <div class="block-head">
+              <span class="block-head-title">3. Cable / Overhead Line (L)</span>
+              <label class="toggle-label">
+                <input id="chkLine" type="checkbox" checked /> Include
+              </label>
+            </div>
+            <div id="lineFields" class="block-fields">
+              <div class="field-row">
+                <label class="field-label" for="inLkm">Circuit Length (L)</label>
+                <span class="num-wrap">
+                  <input id="inLkm" type="number" min="0" max="500" step="0.1" value="3.0" />
+                  <span class="num-unit">km</span>
+                </span>
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="inRline">Resistance (r&prime;)</label>
+                <span class="num-wrap">
+                  <input id="inRline" type="number" min="0" max="5" step="0.01" value="0.08" />
+                  <span class="num-unit">&Omega;/km</span>
+                </span>
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="inXline">Reactance (x&prime;)</label>
+                <span class="num-wrap">
+                  <input id="inXline" type="number" min="0" max="5" step="0.01" value="0.11" />
+                  <span class="num-unit">&Omega;/km</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Stage -->
+        <div class="stage">
+          <!-- Switchgear Screening Banner -->
+          <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+            <span id="statusText">Calculating IEC 60909 fault duty...</span>
+            <span id="statusPill" class="status-pill">SCREENING</span>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="kpi-grid">
+            <div id="kpiIkCard" class="kpi-card">
+              <div class="kpi-label">Symmetrical Fault (I&Prime;<sub>k</sub>)</div>
+              <div id="kpiIk" class="kpi-value teal">-- kA</div>
+              <div id="kpiIkSub" class="kpi-sub">3-phase RMS initial</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">Peak Current (i<sub>p</sub>)</div>
+              <div id="kpiIp" class="kpi-value amber">-- kA</div>
+              <div id="kpiIpSub" class="kpi-sub">&kappa; = -- (Method B)</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">Short-Circuit Power (S&Prime;<sub>k</sub>)</div>
+              <div id="kpiSk" class="kpi-value">-- MVA</div>
+              <div id="kpiSkSub" class="kpi-sub">DC time const &tau; = -- ms</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">Equivalent Impedance (|Z<sub>k</sub>|)</div>
+              <div id="kpiZk" class="kpi-value">-- &Omega;</div>
+              <div id="kpiZkSub" class="kpi-sub">R<sub>k</sub>/X<sub>k</sub> = --</div>
+            </div>
+          </div>
+
+          <!-- Chart 1: Asymmetrical Fault Current Waveform -->
+          <div class="chart-card">
+            <div class="chart-head">
+              <span class="chart-title">Worst-Case Asymmetrical 3-Phase Fault Current — First 5 Cycles</span>
+              <span id="waveNote" class="chart-note">Teal: i(t) • Amber dashed: DC offset • Red dotted: IEC peak i_p</span>
+            </div>
+            <div id="plotWave" class="plot-box"></div>
+          </div>
+
+          <!-- Chart 2: Impedance Contribution Breakdown -->
+          <div class="chart-card">
+            <div class="chart-head">
+              <span class="chart-title">Positive-Sequence Impedance Contribution (Referred to Fault Bus U<sub>n</sub>)</span>
+              <span class="chart-note">Shows which element limits the fault current most</span>
+            </div>
+            <div id="plotImp" class="plot-box compact"></div>
+
+            <table class="data-table" aria-label="Impedance Breakdown Table">
+              <thead>
+                <tr>
+                  <th>Network Element</th>
+                  <th>R (&Omega;)</th>
+                  <th>X (&Omega;)</th>
+                  <th>|Z| (&Omega;)</th>
+                  <th>Share of |Z<sub>k</sub>|</th>
+                </tr>
+              </thead>
+              <tbody id="impTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Collapsible Equations Drawer -->
+          <details class="equations-drawer">
+            <summary>
+              <span>IEC 60909-0 Equations, Factors &amp; Screening Assumptions</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;">Click to Expand ▾</span>
+            </summary>
+            <div class="eq-content">
+              <div>
+                <h4>Core IEC 60909-0 Equations</h4>
+                <div class="eq-block">
+                  Z_Q = (c · U_n²) / S''_kQ,   X_Q = Z_Q / √(1 + (R_Q/X_Q)²)<br />
+                  Z_T = (u_kr / 100) · (U_n² / S_rT)<br />
+                  K_T = 0.95 · c / (1 + 0.6 · x_T_pu)<br />
+                  I''_k = (c · U_n) / (√3 · |Z_k|),   S''_k = √3 · U_n · I''_k<br />
+                  κ = 1.02 + 0.98 · exp(−3 · R_k / X_k)  [Method B]<br />
+                  i_p = κ · √2 · I''_k,   τ = X_k / (2π · f_0 · R_k)
+                </div>
+              </div>
+              <div>
+                <h4>Scope &amp; Modeling Assumptions</h4>
+                <ul>
+                  <li><strong>Radial Positive-Sequence Model:</strong> Sums upstream grid equivalent, optional 2-winding step-down transformer, and optional cable/line referred cleanly to fault bus voltage U<sub>n</sub>.</li>
+                  <li><strong>Transformer K<sub>T</sub> Factor:</strong> Applies IEC 60909-0 network transformer correction factor when enabled so pre-fault tap/loading effects are captured conservatively.</li>
+                  <li><strong>Motor / IBR Contributions:</strong> Local induction motor back-feed and inverter fault-current limiting are excluded in this radial screening pass.</li>
+                  <li><strong>Breaker Ratings Reference:</strong> Compares I&Prime;<sub>k</sub> against standard IEC 62271-100 rated short-circuit breaking currents (16, 25, 31.5, 40, 50, 63 kA).</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          <!-- Companion Callout -->
+          <div class="companion-bar">
+            <div>
+              <h3>Building your own MATLAB fault &amp; per-unit scripts?</h3>
+              <p>Follow the <strong>AIR MATLAB</strong> series on Substack for step-by-step per-unit, dot-operator, and protection scripting lessons.</p>
+            </div>
+            <a href="https://airpulse.substack.com/s/air-matlab" target="_blank" rel="noopener" class="btn-primary">Read AIR MATLAB ↗</a>
+          </div>
+
+          <div class="disclaimer">
+            <strong>Engineering Screening Notice:</strong> Designed for rapid pre-study IEC 60909 screening, switchgear sizing sanity checks, and education. Always verify final protection relay settings and meshed fault currents in certified software.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: PER-UNIT BASE & IMPEDANCE CONVERTER -->
+    <div id="tab-pu" class="tab-pane">
+      <section class="pu-grid">
+        <!-- Card A: System Base Calculator -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>A. Three-Phase System Base</span>
+            <span>Z_base &amp; I_base</span>
+          </div>
+
+          <div class="chip-row">
+            <button type="button" class="chip-btn" data-v="0.4">0.4 kV</button>
+            <button type="button" class="chip-btn" data-v="11">11 kV</button>
+            <button type="button" class="chip-btn" data-v="33">33 kV</button>
+            <button type="button" class="chip-btn" data-v="132">132 kV</button>
+            <button type="button" class="chip-btn" data-v="220">220 kV</button>
+            <button type="button" class="chip-btn" data-v="400">400 kV</button>
+          </div>
+
+          <div class="block-box">
+            <div class="field-row">
+              <label class="field-label" for="puSbase">Base Apparent Power (S<sub>base</sub>)</label>
+              <span class="num-wrap">
+                <input id="puSbase" type="number" min="0.01" max="100000" step="10" value="100" />
+                <span class="num-unit">MVA</span>
+              </span>
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="puVbase">Base Voltage L-L (V<sub>base</sub>)</label>
+              <span class="num-wrap">
+                <input id="puVbase" type="number" min="0.1" max="1200" step="1" value="132" />
+                <span class="num-unit">kV</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="pu-result-box">
+            <div>
+              <div class="pu-res-label">Base Impedance (Z<sub>base</sub>)</div>
+              <div id="outZbase" class="pu-res-val">-- &Omega;</div>
+              <div class="pu-res-sub">V<sub>base</sub>&sup2; / S<sub>base</sub></div>
+            </div>
+            <div>
+              <div class="pu-res-label">Base Current (I<sub>base</sub>)</div>
+              <div id="outIbase" class="pu-res-val">-- kA</div>
+              <div id="outIbaseA" class="pu-res-sub">-- A</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card B: Per-Unit Base Change -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>B. Change of Base (Z<sub>pu,old</sub> → Z<sub>pu,new</sub>)</span>
+            <span>Equipment Scaling</span>
+          </div>
+
+          <div class="block-box">
+            <div class="field-row">
+              <label class="field-label" for="bcZold">Old Impedance (Z<sub>pu,old</sub>)</label>
+              <span class="num-wrap">
+                <input id="bcZold" type="number" min="0" max="100" step="0.01" value="0.10" />
+                <span class="num-unit">pu</span>
+              </span>
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="bcSold">Equipment Rating (S<sub>old</sub>)</label>
+              <span class="num-wrap">
+                <input id="bcSold" type="number" min="0.01" max="10000" step="5" value="20" />
+                <span class="num-unit">MVA</span>
+              </span>
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="bcVold">Equipment Voltage (V<sub>old</sub>)</label>
+              <span class="num-wrap">
+                <input id="bcVold" type="number" min="0.1" max="1200" step="0.5" value="11.5" />
+                <span class="num-unit">kV</span>
+              </span>
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="bcSnew">System Base (S<sub>new</sub>)</label>
+              <span class="num-wrap">
+                <input id="bcSnew" type="number" min="0.01" max="100000" step="10" value="100" />
+                <span class="num-unit">MVA</span>
+              </span>
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="bcVnew">System Zone Voltage (V<sub>new</sub>)</label>
+              <span class="num-wrap">
+                <input id="bcVnew" type="number" min="0.1" max="1200" step="0.5" value="11.0" />
+                <span class="num-unit">kV</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="pu-result-box single">
+            <div>
+              <div class="pu-res-label">Converted System-Base Impedance (Z<sub>pu,new</sub>)</div>
+              <div id="outZnew" class="pu-res-val">-- pu</div>
+              <div id="outZnewOhm" class="pu-res-sub">Equivalent physical impedance: -- &Omega; (on V<sub>new</sub>)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card C: Direct Ohms <-> Per-Unit Converter -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>C. Direct &Omega; &harr; Per-Unit</span>
+            <span>Uses Card A Z<sub>base</sub></span>
+          </div>
+
+          <div class="block-box">
+            <div class="field-row">
+              <label class="field-label" for="convOhm">Physical Impedance (Z<sub>&Omega;</sub>)</label>
+              <span class="num-wrap">
+                <input id="convOhm" type="number" min="0" max="100000" step="0.1" value="17.424" />
+                <span class="num-unit">&Omega;</span>
+              </span>
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="convPu">Per-Unit Impedance (Z<sub>pu</sub>)</label>
+              <span class="num-wrap">
+                <input id="convPu" type="number" min="0" max="1000" step="0.005" value="0.1000" />
+                <span class="num-unit">pu</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="panel-title" style="margin-top:16px;">
+            <span>Quick Reference (at Current S<sub>base</sub>)</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Voltage Tier</th>
+                <th>Z<sub>base</sub> (&Omega;)</th>
+                <th>I<sub>base</sub> (kA)</th>
+              </tr>
+            </thead>
+            <tbody id="puRefBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>AIR | Power Engineering</strong>
+        <div class="tagline">Learn. Simulate. Analyse. Engineer.</div>
+      </div>
+      <div>100% Client-Side Computation • Zero Data Sent to Any Server</div>
+    </div>
+  </footer>
+
+  <script>
+    const PRESETS = {
+      mv33: { Un: 33, f0: 50, c: 1.10, SkQ: 2500, rxQ: 0.10, useTx: true, SrT: 100, ukr: 12.0, PkrT: 350, useKT: true, useLine: true, Lkm: 3.0, rLine: 0.08, xLine: 0.11 },
+      mv11: { Un: 11, f0: 50, c: 1.10, SkQ: 500, rxQ: 0.10, useTx: true, SrT: 20, ukr: 10.0, PkrT: 120, useKT: true, useLine: true, Lkm: 1.5, rLine: 0.12, xLine: 0.09 },
+      hv132: { Un: 132, f0: 50, c: 1.10, SkQ: 6000, rxQ: 0.10, useTx: false, SrT: 250, ukr: 12.5, PkrT: 600, useKT: true, useLine: true, Lkm: 10.0, rLine: 0.06, xLine: 0.38 },
+      ehv400: { Un: 400, f0: 50, c: 1.10, SkQ: 25000, rxQ: 0.07, useTx: false, SrT: 500, ukr: 14.0, PkrT: 1100, useKT: true, useLine: false, Lkm: 0.0, rLine: 0.03, xLine: 0.30 }
+    };
+
+    const BREAKER_RATINGS = [16, 20, 25, 31.5, 40, 50, 63];
+    let state = { ...PRESETS.mv33 };
+    let lastResult = null;
+    let activePresetKey = 'mv33';
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+        });
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        if (btn.dataset.tab === 'iec') {
+          setTimeout(() => {
+            Plotly.Plots.resize('plotWave');
+            Plotly.Plots.resize('plotImp');
+          }, 50);
+        }
+      });
+    });
+
+    function clearPresetHighlight() {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      activePresetKey = key;
+      state = { ...p };
+      document.getElementById('inUn').value = p.Un;
+      document.getElementById('inC').value = p.c.toFixed(2);
+      document.getElementById('inSkQ').value = p.SkQ;
+      document.getElementById('inRxQ').value = p.rxQ;
+      document.getElementById('chkTx').checked = p.useTx;
+      document.getElementById('inSrT').value = p.SrT;
+      document.getElementById('inUkr').value = p.ukr;
+      document.getElementById('inPkrT').value = p.PkrT;
+      document.getElementById('chkKT').checked = p.useKT;
+      document.getElementById('chkLine').checked = p.useLine;
+      document.getElementById('inLkm').value = p.Lkm;
+      document.getElementById('inRline').value = p.rLine;
+      document.getElementById('inXline').value = p.xLine;
+      document.getElementById('f50').classList.toggle('active', p.f0 === 50);
+      document.getElementById('f60').classList.toggle('active', p.f0 === 60);
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.preset === key);
+      });
+      syncDisabledBlocks();
+      runIEC();
+    }
+
+    function syncDisabledBlocks() {
+      document.getElementById('txFields').classList.toggle('disabled', !state.useTx);
+      document.getElementById('lineFields').classList.toggle('disabled', !state.useLine);
+    }
+
+    function readInputs() {
+      state.Un = Math.max(parseFloat(document.getElementById('inUn').value) || 0.4, 0.1);
+      state.c = parseFloat(document.getElementById('inC').value) || 1.10;
+      state.SkQ = Math.max(parseFloat(document.getElementById('inSkQ').value) || 10, 0.1);
+      state.rxQ = Math.max(parseFloat(document.getElementById('inRxQ').value) || 0.01, 0.001);
+      state.useTx = document.getElementById('chkTx').checked;
+      state.SrT = Math.max(parseFloat(document.getElementById('inSrT').value) || 1, 0.01);
+      state.ukr = Math.max(parseFloat(document.getElementById('inUkr').value) || 1, 0.1);
+      state.PkrT = Math.max(parseFloat(document.getElementById('inPkrT').value) || 0, 0);
+      state.useKT = document.getElementById('chkKT').checked;
+      state.useLine = document.getElementById('chkLine').checked;
+      state.Lkm = Math.max(parseFloat(document.getElementById('inLkm').value) || 0, 0);
+      state.rLine = Math.max(parseFloat(document.getElementById('inRline').value) || 0, 0);
+      state.xLine = Math.max(parseFloat(document.getElementById('inXline').value) || 0, 0);
+      syncDisabledBlocks();
+      clearPresetHighlight();
+      runIEC();
+    }
+
+    function runIEC() {
+      const { Un, f0, c, SkQ, rxQ, useTx, SrT, ukr, PkrT, useKT, useLine, Lkm, rLine, xLine } = state;
+
+      // 1. Upstream Grid equivalent referred to Un
+      const ZQ = (c * Un * Un) / SkQ;
+      const XQ = ZQ / Math.sqrt(1 + rxQ * rxQ);
+      const RQ = rxQ * XQ;
+
+      // 2. Step-Down Transformer
+      let RT = 0, XT = 0, KT = 1.0;
+      if (useTx) {
+        const ZbaseT = (Un * Un) / SrT;
+        const ZT_raw = (ukr / 100.0) * ZbaseT;
+        const uRr = (PkrT / 1000.0) / SrT;
+        const RT_raw = Math.min(uRr * ZbaseT, ZT_raw * 0.999);
+        const XT_raw = Math.sqrt(Math.max(ZT_raw * ZT_raw - RT_raw * RT_raw, 0));
+        const xT_pu = XT_raw / ZbaseT;
+        KT = useKT ? (0.95 * c) / (1.0 + 0.6 * xT_pu) : 1.0;
+        RT = KT * RT_raw;
+        XT = KT * XT_raw;
+      }
+      document.getElementById('lblKT').textContent = useTx ? `K_T = ${KT.toFixed(4)}` : 'Disabled';
+
+      // 3. Cable / Overhead Line
+      let RL = 0, XL = 0;
+      if (useLine) {
+        RL = Lkm * rLine;
+        XL = Lkm * xLine;
+      }
+
+      // 4. Totals
+      const Rk = RQ + RT + RL;
+      const Xk = XQ + XT + XL;
+      const Zk = Math.hypot(Rk, Xk);
+      const rx_k = Xk > 0 ? Rk / Xk : 10;
+      const Ik2 = Zk > 0 ? (c * Un) / (Math.sqrt(3) * Zk) : 0;
+      const Sk2 = Math.sqrt(3) * Un * Ik2;
+      const kappa = 1.02 + 0.98 * Math.exp(-3.0 * rx_k);
+      const ip = kappa * Math.sqrt(2) * Ik2;
+      const tau_s = Rk > 0 ? Xk / (2 * Math.PI * f0 * Rk) : 1.0;
+      const tau_ms = tau_s * 1000;
+
+      // Waveforms (5 cycles)
+      const nPts = 400;
+      const tEnd_s = 5.0 / f0;
+      const tMs = [], iInst = [], iDc = [], iSymPos = [], iSymNeg = [];
+      const iPeakSym = Math.sqrt(2) * Ik2;
+      for (let i = 0; i <= nPts; i++) {
+        const t = (i / nPts) * tEnd_s;
+        const dc = iPeakSym * Math.exp(-t / tau_s);
+        const val = dc - iPeakSym * Math.cos(2 * Math.PI * f0 * t);
+        tMs.push(t * 1000);
+        iInst.push(val);
+        iDc.push(dc);
+        iSymPos.push(iPeakSym);
+        iSymNeg.push(-iPeakSym);
+      }
+
+      lastResult = { RQ, XQ, ZQ, RT, XT, ZT: Math.hypot(RT, XT), KT, RL, XL, ZL: Math.hypot(RL, XL), Rk, Xk, Zk, rx_k, Ik2, Sk2, kappa, ip, tau_ms, tMs, iInst, iDc };
+
+      // Update KPIs
+      document.getElementById('kpiIk').textContent = `${Ik2.toFixed(3)} kA`;
+      document.getElementById('kpiIkSub').textContent = `c = ${c.toFixed(2)} • U_n = ${Un} kV`;
+      document.getElementById('kpiIp').textContent = `${ip.toFixed(3)} kA`;
+      document.getElementById('kpiIpSub').textContent = `κ = ${kappa.toFixed(4)} (Method B)`;
+      document.getElementById('kpiSk').textContent = `${Sk2 >= 1000 ? Sk2.toFixed(0) : Sk2.toFixed(1)} MVA`;
+      document.getElementById('kpiSkSub').textContent = `DC time const τ = ${tau_ms.toFixed(1)} ms`;
+      document.getElementById('kpiZk').textContent = `${Zk.toFixed(4)} Ω`;
+      document.getElementById('kpiZkSub').textContent = `R_k/X_k = ${rx_k.toFixed(4)} (X/R = ${(1 / rx_k).toFixed(1)})`;
+
+      // Switchgear Screening Banner
+      const banner = document.getElementById('statusBanner');
+      const statusText = document.getElementById('statusText');
+      const statusPill = document.getElementById('statusPill');
+      const ikCard = document.getElementById('kpiIkCard');
+      banner.className = 'status-banner';
+      ikCard.className = 'kpi-card';
+
+      const nextRating = BREAKER_RATINGS.find(r => r >= Ik2);
+      if (!nextRating) {
+        banner.classList.add('critical');
+        ikCard.classList.add('danger');
+        statusText.textContent = `HIGH FAULT DUTY: I''k = ${Ik2.toFixed(2)} kA exceeds standard 63 kA switchgear rating. Current-limiting reactors, bus splitting, or 80 kA breakers required.`;
+        statusPill.textContent = '> 63 kA DUTY';
+      } else {
+        const utilPct = (Ik2 / nextRating) * 100;
+        if (utilPct >= 85) {
+          banner.classList.add('warn');
+          ikCard.classList.add('alert');
+          statusText.textContent = `TIGHT BREAKER MARGIN: I''k = ${Ik2.toFixed(2)} kA uses ${utilPct.toFixed(1)}% of a standard ${nextRating} kA breaker. Consider stepping up to the next switchgear class.`;
+          statusPill.textContent = `MIN ${nextRating} kA (${utilPct.toFixed(0)}%)`;
+        } else {
+          statusText.textContent = `STANDARD DUTY: I''k = ${Ik2.toFixed(2)} kA fits cleanly within a standard ${nextRating} kA IEC breaker (${utilPct.toFixed(1)}% duty, peak making i_p = ${ip.toFixed(2)} kA).`;
+          statusPill.textContent = `MIN ${nextRating} kA CLASS`;
+        }
+      }
+
+      // Plot 1: Asymmetrical Fault Wave
+      const yMaxW = Math.max(ip * 1.15, iPeakSym * 2.1);
+      const yMinW = -iPeakSym * 1.25;
+
+      Plotly.react('plotWave', [
+        {
+          x: tMs, y: iInst, type: 'scatter', mode: 'lines', name: 'Asymmetrical i(t)',
+          line: { color: '#14B8A6', width: 2.6 },
+          hovertemplate: 't = %{x:.1f} ms<br>i(t) = %{y:.2f} kA<extra></extra>'
+        },
+        {
+          x: tMs, y: iDc, type: 'scatter', mode: 'lines', name: 'DC Offset i_DC(t)',
+          line: { color: '#F59E0B', width: 1.8, dash: 'dash' },
+          hovertemplate: 't = %{x:.1f} ms<br>i_DC = %{y:.2f} kA<extra></extra>'
+        },
+        {
+          x: [0, tEnd_s * 1000], y: [iPeakSym, iPeakSym], type: 'scatter', mode: 'lines', name: '±√2·I\'\'k',
+          line: { color: 'rgba(148, 163, 184, 0.4)', width: 1.1, dash: 'dot' }, hoverinfo: 'skip'
+        },
+        {
+          x: [0, tEnd_s * 1000], y: [-iPeakSym, -iPeakSym], type: 'scatter', mode: 'lines', showlegend: false,
+          line: { color: 'rgba(148, 163, 184, 0.4)', width: 1.1, dash: 'dot' }, hoverinfo: 'skip'
+        }
+      ], {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: '#0B1629',
+        margin: { l: 58, r: 22, t: 18, b: 44 },
+        legend: { orientation: 'h', x: 0, y: 1.14, font: { size: 11, color: '#CBD5E1' } },
+        font: { color: '#94A3B8', family: 'Inter, sans-serif', size: 12 },
+        xaxis: { title: `Time after Fault Inception (ms) — 5 Cycles at ${f0} Hz`, gridcolor: 'rgba(125, 224, 212, 0.08)', range: [0, tEnd_s * 1000] },
+        yaxis: { title: 'Instantaneous Current (kA)', gridcolor: 'rgba(125, 224, 212, 0.08)', zerolinecolor: 'rgba(148, 163, 184, 0.35)', range: [yMinW, yMaxW] },
+        shapes: [
+          { type: 'line', x0: 0, x1: tEnd_s * 1000, y0: ip, y1: ip, line: { color: '#EF4444', width: 1.6, dash: 'dash' } }
+        ],
+        annotations: [
+          {
+            x: tEnd_s * 1000 * 0.99, y: ip, xanchor: 'right', yanchor: 'bottom',
+            text: `IEC 60909 Peak i_p = ${ip.toFixed(2)} kA`,
+            showarrow: false,
+            font: { color: '#F87171', size: 11, family: 'JetBrains Mono, monospace' }
+          }
+        ]
+      }, { responsive: true, displayModeBar: false });
+
+      // Plot 2: Impedance Breakdown
+      const labels = ['Upstream Grid (Q)', 'Transformer (T)', 'Cable / Line (L)'];
+      Plotly.react('plotImp', [
+        { x: labels, y: [RQ, RT, RL], type: 'bar', name: 'Resistance R (Ω)', marker: { color: '#F59E0B' } },
+        { x: labels, y: [XQ, XT, XL], type: 'bar', name: 'Reactance X (Ω)', marker: { color: '#14B8A6' } }
+      ], {
+        barmode: 'group',
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: '#0B1629',
+        margin: { l: 58, r: 22, t: 18, b: 36 },
+        legend: { orientation: 'h', x: 0, y: 1.15, font: { size: 11, color: '#CBD5E1' } },
+        font: { color: '#94A3B8', family: 'Inter, sans-serif', size: 12 },
+        xaxis: { gridcolor: 'rgba(125, 224, 212, 0.05)' },
+        yaxis: { title: 'Impedance Referred to U_n (Ω)', gridcolor: 'rgba(125, 224, 212, 0.08)' }
+      }, { responsive: true, displayModeBar: false });
+
+      // Populate Impedance Table
+      const zSum = ZQ + lastResult.ZT + lastResult.ZL || 1;
+      const rows = [
+        ['Upstream Grid (Q)', RQ, XQ, ZQ, (ZQ / zSum) * 100],
+        [`Step-Down Transformer (T)${useTx ? (useKT ? ' [K_T applied]' : '') : ' [Off]'}`, RT, XT, lastResult.ZT, (lastResult.ZT / zSum) * 100],
+        [`Cable / Overhead Line (L)${useLine ? '' : ' [Off]'}`, RL, XL, lastResult.ZL, (lastResult.ZL / zSum) * 100]
+      ];
+      document.getElementById('impTableBody').innerHTML = rows.map(r => `
+        <tr>
+          <td>${r[0]}</td>
+          <td>${r[1].toFixed(4)}</td>
+          <td>${r[2].toFixed(4)}</td>
+          <td>${r[3].toFixed(4)}</td>
+          <td>${r[4].toFixed(1)}%</td>
+        </tr>
+      `).join('') + `
+        <tr class="total-row">
+          <td>Total Equivalent Fault Impedance (Z_k)</td>
+          <td>${Rk.toFixed(4)}</td>
+          <td>${Xk.toFixed(4)}</td>
+          <td>${Zk.toFixed(4)}</td>
+          <td>100.0%</td>
+        </tr>
+      `;
+    }
+
+    // Bind IEC inputs
+    ['inUn', 'inC', 'inSkQ', 'inRxQ', 'inSrT', 'inUkr', 'inPkrT', 'inLkm', 'inRline', 'inXline'].forEach(id => {
+      document.getElementById(id).addEventListener('input', readInputs);
+    });
+    ['chkTx', 'chkKT', 'chkLine'].forEach(id => {
+      document.getElementById(id).addEventListener('change', readInputs);
+    });
+    document.getElementById('f50').addEventListener('click', () => {
+      state.f0 = 50;
+      document.getElementById('f50').classList.add('active');
+      document.getElementById('f60').classList.remove('active');
+      clearPresetHighlight();
+      runIEC();
+    });
+    document.getElementById('f60').addEventListener('click', () => {
+      state.f0 = 60;
+      document.getElementById('f60').classList.add('active');
+      document.getElementById('f50').classList.remove('active');
+      clearPresetHighlight();
+      runIEC();
+    });
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+    document.getElementById('btnReset').addEventListener('click', () => applyPreset(activePresetKey));
+
+    // CSV Export
+    document.getElementById('btnCsv').addEventListener('click', () => {
+      if (!lastResult) return;
+      const r = lastResult;
+      const lines = [
+        'AIR GridLab Solver 02 - IEC 60909-0 3-Phase Short-Circuit Screening',
+        `Un_kV,${state.Un},f0_Hz,${state.f0},c_factor,${state.c.toFixed(2)},KT,${r.KT.toFixed(4)}`,
+        `Rk_Ohm,${r.Rk.toFixed(5)},Xk_Ohm,${r.Xk.toFixed(5)},Zk_Ohm,${r.Zk.toFixed(5)},Rk_over_Xk,${r.rx_k.toFixed(5)}`,
+        `Ik2_kA,${r.Ik2.toFixed(4)},Sk2_MVA,${r.Sk2.toFixed(2)},kappa,${r.kappa.toFixed(5)},ip_kA,${r.ip.toFixed(4)},tau_ms,${r.tau_ms.toFixed(2)}`,
+        '',
+        'Time_ms,Asymmetrical_Current_kA,DC_Offset_kA'
+      ];
+      for (let i = 0; i < r.tMs.length; i += 2) {
+        lines.push(`${r.tMs[i].toFixed(2)},${r.iInst[i].toFixed(4)},${r.iDc[i].toFixed(4)}`);
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `air-gridlab-iec60909-${state.Un}kV-Ik${r.Ik2.toFixed(2)}kA.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // TAB 2: Per-Unit Converter Logic
+    let currentZbase = 174.24;
+
+    function runPU(source = 'base') {
+      const Sb = Math.max(parseFloat(document.getElementById('puSbase').value) || 100, 0.001);
+      const Vb = Math.max(parseFloat(document.getElementById('puVbase').value) || 132, 0.01);
+      currentZbase = (Vb * Vb) / Sb;
+      const Ib_kA = Sb / (Math.sqrt(3) * Vb);
+
+      document.getElementById('outZbase').textContent = `${currentZbase.toFixed(4)} Ω`;
+      document.getElementById('outIbase').textContent = `${Ib_kA.toFixed(4)} kA`;
+      document.getElementById('outIbaseA').textContent = `${(Ib_kA * 1000).toFixed(2)} A`;
+
+      // Base-change calculation
+      const Zold = parseFloat(document.getElementById('bcZold').value) || 0;
+      const Sold = Math.max(parseFloat(document.getElementById('bcSold').value) || 1, 0.001);
+      const Vold = Math.max(parseFloat(document.getElementById('bcVold').value) || 1, 0.01);
+      const Snew = Math.max(parseFloat(document.getElementById('bcSnew').value) || 1, 0.001);
+      const Vnew = Math.max(parseFloat(document.getElementById('bcVnew').value) || 1, 0.01);
+      const Znew = Zold * (Snew / Sold) * Math.pow(Vold / Vnew, 2);
+      const ZnewOhm = Znew * ((Vnew * Vnew) / Snew);
+
+      document.getElementById('outZnew').textContent = `${Znew.toFixed(6)} pu`;
+      document.getElementById('outZnewOhm').textContent = `Equivalent physical impedance: ${ZnewOhm.toFixed(4)} Ω (at ${Vnew} kV)`;
+
+      // Direct Ohm <-> pu converter
+      const ohmEl = document.getElementById('convOhm');
+      const puEl = document.getElementById('convPu');
+      if (source === 'ohm') {
+        const ohmVal = parseFloat(ohmEl.value) || 0;
+        puEl.value = (ohmVal / currentZbase).toFixed(5);
+      } else {
+        const puVal = parseFloat(puEl.value) || 0;
+        ohmEl.value = (puVal * currentZbase).toFixed(4);
+      }
+
+      // Quick reference table
+      const tiers = [0.4, 11, 33, 66, 132, 220, 400];
+      document.getElementById('puRefBody').innerHTML = tiers.map(v => {
+        const zb = (v * v) / Sb;
+        const ib = Sb / (Math.sqrt(3) * v);
+        return `<tr><td>${v} kV</td><td>${zb.toFixed(4)}</td><td>${ib.toFixed(4)}</td></tr>`;
+      }).join('');
+    }
+
+    ['puSbase', 'puVbase', 'bcZold', 'bcSold', 'bcVold', 'bcSnew', 'bcVnew'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => runPU('base'));
+    });
+    document.getElementById('convOhm').addEventListener('input', () => runPU('ohm'));
+    document.getElementById('convPu').addEventListener('input', () => runPU('pu'));
+    document.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('puVbase').value = btn.dataset.v;
+        runPU('base');
+      });
+    });
+
+    // Init both tabs
+    applyPreset('mv33');
+    runPU('base');
+  </script>
+</body>
+</html>
