@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIR GridLab — Power Systems Screening Solvers</title>
+  <meta name="description" content="Free, 100% client-side browser screening solvers for power systems engineers, students, and renewable developers by AIR | Power Engineering." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #0C1A30;
+      --bg-surface: #0F172A;
+      --bg-card: #102A43;
+      --bg-card-hover: #143352;
+      --border: rgba(125, 224, 212, 0.16);
+      --border-strong: rgba(13, 148, 136, 0.45);
+      --teal-primary: #0D9488;
+      --teal-emerald: #00A88F;
+      --teal-bright: #14B8A6;
+      --aqua: #7DE0D4;
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.14);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --radius: 14px;
+      --max-w: 1140px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 82% 8%, rgba(13, 148, 136, 0.16), transparent 36%),
+        radial-gradient(circle at 12% 28%, rgba(20, 184, 166, 0.08), transparent 40%),
+        linear-gradient(rgba(125, 224, 212, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125, 224, 212, 0.03) 1px, transparent 1px);
+      background-size: auto, auto, 44px 44px, 44px 44px;
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation Bar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(12, 26, 48, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      font-size: 1.1rem;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0D9488, #0F766E);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px rgba(13, 148, 136, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-divider {
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+
+    .brand-sub {
+      color: var(--aqua);
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    .nav-cta {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(13, 148, 136, 0.16);
+      border: 1px solid var(--border-strong);
+      color: var(--aqua) !important;
+      font-weight: 600;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-cta:hover {
+      background: rgba(13, 148, 136, 0.28);
+      transform: translateY(-1px);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 72px 0 48px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--aqua);
+      background: rgba(13, 148, 136, 0.14);
+      border: 1px solid var(--border-strong);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal-bright);
+      box-shadow: 0 0 10px var(--teal-bright);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.35rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      max-width: 820px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 span {
+      color: var(--teal-bright);
+    }
+
+    .hero-desc {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin-bottom: 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal-primary), var(--teal-emerald));
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.98rem;
+      box-shadow: 0 8px 24px rgba(13, 148, 136, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(13, 148, 136, 0.42);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 10px;
+      background: rgba(16, 42, 67, 0.8);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.98rem;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    /* Engineering Pillars Strip */
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .trust-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .trust-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--aqua);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .trust-text {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Sections */
+    .section {
+      padding: 52px 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      margin-top: 4px;
+    }
+
+    /* Solver Cards Grid */
+    .solver-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(16, 42, 67, 0.92), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .card.featured {
+      border-color: rgba(20, 184, 166, 0.55);
+      box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.15);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .version-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-live {
+      background: rgba(13, 148, 136, 0.2);
+      color: var(--aqua);
+      border: 1px solid rgba(125, 224, 212, 0.38);
+    }
+
+    .badge-soon {
+      background: var(--amber-soft);
+      color: #F59E0B;
+      border: 1px solid rgba(217, 119, 6, 0.35);
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .card p {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .spec-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .spec-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: #CBD5E1;
+      background: rgba(12, 26, 48, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .card-footer {
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--aqua);
+      transition: gap 0.2s ease, color 0.2s ease;
+    }
+
+    .card-btn:hover {
+      gap: 10px;
+      color: #ffffff;
+    }
+
+    .card-btn.disabled {
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    /* Ecosystem / Publication Band */
+    .ecosystem-box {
+      background: linear-gradient(135deg, rgba(16, 42, 67, 0.9), rgba(13, 148, 136, 0.14));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .ecosystem-box h2 {
+      font-size: 1.45rem;
+      margin-bottom: 10px;
+    }
+
+    .ecosystem-box p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .track-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(12, 26, 48, 0.78);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .track-item:hover {
+      border-color: var(--teal-bright);
+      transform: translateX(4px);
+    }
+
+    .track-item span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--aqua);
+      font-weight: 500;
+    }
+
+    /* Disclaimer & Footer */
+    .disclaimer {
+      margin-top: 12px;
+      padding: 16px 20px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: #FDE68A;
+      font-size: 0.86rem;
+    }
+
+    .disclaimer strong {
+      color: #FBBF24;
+    }
+
+    footer {
+      margin-top: 48px;
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .tagline {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--aqua);
+      font-size: 0.84rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a:hover {
+      color: var(--text-main);
+    }
+
+    @media (max-width: 780px) {
+      .nav-links a:not(.nav-cta) {
+        display: none;
+      }
+      .hero {
+        padding: 48px 0 32px;
+      }
+      .ecosystem-box {
+        grid-template-columns: 1fr;
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="./" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F8FAFC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12c2.2-6 4.4-6 6.6 0s4.4 6 6.6 0 4.4-6 6.8 0" />
+            <circle cx="12" cy="12" r="9.5" stroke="#7DE0D4" stroke-opacity="0.55" stroke-width="1.4" />
+          </svg>
+        </span>
+        <span>AIR <span class="brand-divider">|</span> <span class="brand-sub">GridLab</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#solvers">Solvers</a>
+        <a href="#publication">AIR Publication</a>
+        <a href="https://www.linkedin.com/company/airforpulse/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="https://airpulse.substack.com" target="_blank" rel="noopener" class="nav-cta">Read on Substack ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">
+          <span class="pulse-dot"></span>
+          100% Client-Side • Zero Data Upload • Verified Physics
+        </div>
+        <h1>
+          Fast browser-based <span>power systems</span> screening solvers.
+        </h1>
+        <p class="hero-desc">
+          Built for electrical engineering students, grid engineers, and renewable developers who need instant, transparent 5-minute sanity checks—before opening heavy enterprise simulation suites.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#solvers" class="btn-primary">Explore Screening Solvers ↓</a>
+          <a href="https://airpulse.substack.com" target="_blank" rel="noopener" class="btn-secondary">Read AIR on Substack ↗</a>
+        </div>
+
+        <div class="trust-strip">
+          <div class="trust-item">
+            <span class="trust-label">01 / Private by Design</span>
+            <span class="trust-text">All math runs locally inside your browser. Your grid parameters never touch a remote server.</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-label">02 / MATLAB Benchmarked</span>
+            <span class="trust-text">Every solver is cross-checked against analytical equations and verified MATLAB reference scripts.</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-label">03 / Equations Visible</span>
+            <span class="trust-text">No black boxes. Inspect every formula, standard reference, and modeling assumption on the page.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Solvers Directory -->
+    <section id="solvers" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Screening Solvers Suite</h2>
+            <p class="section-sub">Four focused power-engineering utilities rolling out in sequence.</p>
+          </div>
+        </div>
+
+        <div class="solver-grid">
+          <!-- Solver V1 -->
+          <article class="card featured">
+            <div>
+              <div class="card-top">
+                <span class="version-tag">SOLVER 01 • DYNAMICS</span>
+                <span class="badge badge-live">V1 • Next Launch</span>
+              </div>
+              <h3>Frequency, Inertia &amp; RoCoF Sandbox</h3>
+              <p>
+                Simulate a sudden generator trip on a 50 Hz or 60 Hz grid. Tune system inertia (H), contingency size (&Delta;P), damping, and governor droop to inspect frequency nadir, RoCoF, and UFLS relay trips in real time.
+              </p>
+              <div class="spec-tags">
+                <span class="spec-tag">Swing Equation (RK4)</span>
+                <span class="spec-tag">RoCoF (Hz/s)</span>
+                <span class="spec-tag">UFLS Stages</span>
+                <span class="spec-tag">50 / 60 Hz</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="version-tag">Tie-in: From Scratch Day 1–2</span>
+              <a href="./solvers/frequency-rocof/" class="card-btn">Open Solver →</a>
+            </div>
+          </article>
+
+          <!-- Solver V2 -->
+          <article class="card">
+            <div>
+              <div class="card-top">
+                <span class="version-tag">SOLVER 02 • FAULTS &amp; BASES</span>
+                <span class="badge badge-soon">V2 • Roadmap</span>
+              </div>
+              <h3>Per-Unit &amp; IEC 60909 Fault Calculator</h3>
+              <p>
+                Instant base-value conversions across voltage tiers, impedance scaling, and symmetrical three-phase short-circuit currents (I&Prime;<sub>k</sub>, peak current i<sub>p</sub>) with transparent IEC 60909 voltage factors.
+              </p>
+              <div class="spec-tags">
+                <span class="spec-tag">Z_base / I_base</span>
+                <span class="spec-tag">IEC 60909</span>
+                <span class="spec-tag">R/X &amp; Kappa</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="version-tag">Tie-in: AIR MATLAB Series</span>
+              <span class="card-btn disabled">In Development</span>
+            </div>
+          </article>
+
+          <!-- Solver V3 -->
+          <article class="card">
+            <div>
+              <div class="card-top">
+                <span class="version-tag">SOLVER 03 • WEAK GRIDS</span>
+                <span class="badge badge-soon">V3 • Roadmap</span>
+              </div>
+              <h3>Weak-Grid &amp; IBR Screening (SCR / WSCR)</h3>
+              <p>
+                Screen inverter-based renewable plants for Short-Circuit Ratio (SCR), Weighted SCR, and steady-state voltage rise—flagging early when grid-forming (GFM) control or a synchronous condenser may be required.
+              </p>
+              <div class="spec-tags">
+                <span class="spec-tag">SCR &amp; WSCR</span>
+                <span class="spec-tag">X/R Sensitivity</span>
+                <span class="spec-tag">GFM / SynCon Flag</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="version-tag">Tie-in: Global Power Brief</span>
+              <span class="card-btn disabled">In Development</span>
+            </div>
+          </article>
+
+          <!-- Solver V4 -->
+          <article class="card">
+            <div>
+              <div class="card-top">
+                <span class="version-tag">SOLVER 04 • STORAGE</span>
+                <span class="badge badge-soon">V4 • Roadmap</span>
+              </div>
+              <h3>BESS &amp; Co-Location Sizer</h3>
+              <p>
+                Model 24-hour battery state-of-charge (SoC), point-of-interconnection export caps, solar/wind curtailment recovery, and equivalent full cycles for hybrid renewable plants.
+              </p>
+              <div class="spec-tags">
+                <span class="spec-tag">24-h Dispatch</span>
+                <span class="spec-tag">SoC Envelope</span>
+                <span class="spec-tag">Curtailment MWh</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="version-tag">Tie-in: AIR MATLAB Day 7</span>
+              <span class="card-btn disabled">In Development</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Publication Ecosystem Section -->
+    <section id="publication" class="section">
+      <div class="container">
+        <div class="ecosystem-box">
+          <div>
+            <h2>Read the physics. Simulate the grid.</h2>
+            <p>
+              AIR GridLab is the interactive engineering companion to <strong>AIR | Power Engineering</strong>—an independent technical publication bridging academic power-systems theory with real-world grid operations, without PR spin.
+            </p>
+          </div>
+
+          <div class="track-list">
+            <a href="https://airpulse.substack.com" target="_blank" rel="noopener" class="track-item">
+              Global Power Brief <span>Daily Grid News ↗</span>
+            </a>
+            <a href="https://airpulse.substack.com" target="_blank" rel="noopener" class="track-item">
+              AIR MATLAB <span>Engineering Code ↗</span>
+            </a>
+            <a href="https://airpulse.substack.com" target="_blank" rel="noopener" class="track-item">
+              Power Engineering from Scratch <span>Fundamentals ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          <strong>Engineering Notice:</strong> AIR GridLab solvers are designed for rapid pre-study screening, education, and preliminary feasibility checks. Always validate final grid-code compliance and protection settings in certified power-system simulation software.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>AIR | Power Engineering</strong>
+        <div class="tagline">Learn. Simulate. Analyse. Engineer.</div>
+      </div>
+      <div class="footer-links">
+        <a href="https://airpulse.substack.com" target="_blank" rel="noopener">Substack</a>
+        <a href="https://www.linkedin.com/company/airforpulse/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/gururishi369-ai/air-gridlab" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
