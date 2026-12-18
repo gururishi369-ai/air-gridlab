@@ -913,7 +913,7 @@
               Read <strong>Power Engineering from Scratch — Day 2</strong> (<em>What Happens in the First Second After a Generator Trips</em>) and follow the <strong>AIR MATLAB</strong> series on Substack.
             </p>
           </div>
-          <a href="https://airpulse.substack.com" target="_blank" rel="noopener" class="btn-primary">Read on AIR Substack ↗</a>
+          <a href="https://airpulse.substack.com/s/from-scratch" target="_blank" rel="noopener" class="btn-primary">Read on AIR Substack ↗</a>
         </div>
 
         <div class="disclaimer">
@@ -1350,7 +1350,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `air-gridlab-frequency-rocof-${state.f0}Hz.csv`;
+      a.download = `air-gridlab-${state.f0}Hz-H${state.H}s-dP${state.Ploss}MW.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
