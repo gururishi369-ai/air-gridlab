@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BESS &amp; Co-Location Sizer — AIR GridLab</title>
+  <meta name="description" content="Free, 100% client-side 24-hour hybrid PV + Wind + BESS co-location sizer: POI export cap, curtailment recovery, SoC bounds, and equivalent full cycles." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #0C1A30;
+      --bg-surface: #0F172A;
+      --bg-card: #102A43;
+      --bg-input: #0B1629;
+      --border: rgba(125, 224, 212, 0.16);
+      --border-strong: rgba(13, 148, 136, 0.45);
+      --teal-primary: #0D9488;
+      --teal-emerald: #00A88F;
+      --teal-bright: #14B8A6;
+      --aqua: #7DE0D4;
+      --amber: #F59E0B;
+      --amber-soft: rgba(217, 119, 6, 0.16);
+      --green: #10B981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --radius: 14px;
+      --max-w: 1220px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 85% 6%, rgba(13, 148, 136, 0.16), transparent 36%),
+        radial-gradient(circle at 10% 30%, rgba(20, 184, 166, 0.08), transparent 40%),
+        linear-gradient(rgba(125, 224, 212, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125, 224, 212, 0.03) 1px, transparent 1px);
+      background-size: auto, auto, 44px 44px, 44px 44px;
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(12, 26, 48, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0D9488, #0F766E);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 16px rgba(13, 148, 136, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-divider { color: var(--text-dim); font-weight: 400; }
+    .brand-sub { color: var(--aqua); font-weight: 600; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover { color: var(--text-main); }
+
+    .nav-cta {
+      padding: 7px 13px;
+      border-radius: 8px;
+      background: rgba(13, 148, 136, 0.16);
+      border: 1px solid var(--border-strong);
+      color: var(--aqua) !important;
+      font-weight: 600;
+    }
+
+    .solver-head {
+      padding: 32px 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .breadcrumb {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--aqua);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .solver-head h1 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .solver-head p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 740px;
+    }
+
+    .head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(16, 42, 67, 0.85);
+      color: var(--text-main);
+    }
+
+    .btn:hover { border-color: var(--border-strong); background: #143352; }
+
+    .btn-teal {
+      background: linear-gradient(135deg, var(--teal-primary), var(--teal-emerald));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .presets-bar {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: var(--aqua);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      border-color: var(--teal-bright);
+      background: rgba(13, 148, 136, 0.18);
+    }
+
+    .preset-title { font-weight: 700; font-size: 0.88rem; display: block; margin-bottom: 2px; }
+    .preset-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: var(--text-muted); }
+
+    .status-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: var(--green-soft);
+      color: #D1FAE5;
+      font-size: 0.92rem;
+    }
+
+    .status-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(12, 26, 48, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(16, 42, 67, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--aqua);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .field { margin-bottom: 13px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+
+    .field label { font-size: 0.85rem; font-weight: 600; color: #E2E8F0; }
+    .field-hint { font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: var(--text-muted); }
+
+    .input-row { display: flex; align-items: center; gap: 8px; }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    input[type="number"]:focus { border-color: var(--teal-bright); }
+    input[type="range"] { width: 100%; accent-color: var(--teal-bright); cursor: pointer; }
+    .unit-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-muted); min-width: 44px; text-align: right; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(180deg, rgba(16, 42, 67, 0.94), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+    }
+
+    .kpi-label { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; }
+    .kpi-val { font-family: 'JetBrains Mono', monospace; font-size: 1.38rem; font-weight: 700; color: var(--text-main); }
+    .kpi-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: var(--aqua); margin-top: 5px; }
+
+    .chart-card {
+      background: linear-gradient(180deg, rgba(16, 42, 67, 0.9), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .chart-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .chart-title { font-size: 0.95rem; font-weight: 700; }
+    .chart-note { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--text-muted); }
+
+    .plot-box { width: 100%; height: 365px; }
+    .plot-box-sm { width: 100%; height: 245px; }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .data-table th, .data-table td { padding: 9px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); text-align: left; }
+    .data-table th { font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: var(--aqua); text-transform: uppercase; }
+    .data-table td.mono { font-family: 'JetBrains Mono', monospace; }
+
+    .disclaimer {
+      margin-top: 12px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: #FDE68A;
+      font-size: 0.83rem;
+    }
+
+    footer {
+      margin-top: 32px;
+      border-top: 1px solid var(--border);
+      padding: 22px 0 34px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .tagline { font-family: 'JetBrains Mono', monospace; color: var(--aqua); font-size: 0.82rem; }
+
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .nav-links a:not(.nav-cta) { display: none; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../../" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F8FAFC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12c2.2-6 4.4-6 6.6 0s4.4 6 6.6 0 4.4-6 6.8 0" />
+            <circle cx="12" cy="12" r="9.5" stroke="#7DE0D4" stroke-opacity="0.55" stroke-width="1.4" />
+          </svg>
+        </span>
+        <span>AIR <span class="brand-divider">|</span> <span class="brand-sub">GridLab</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Solver Navigation">
+        <a href="../../">← All Solvers</a>
+        <a href="https://www.linkedin.com/company/airforpulse/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="https://airpulse.substack.com/s/air-matlab" target="_blank" rel="noopener" class="nav-cta">AIR MATLAB ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="solver-head">
+      <div>
+        <div class="breadcrumb">AIR GridLab / SOLVER 04 • STORAGE &amp; CO-LOCATION</div>
+        <h1>BESS &amp; Co-Location Sizer</h1>
+        <p>
+          Model 24-hour hybrid PV + Wind dispatch behind a POI export cap, curtailment recovery, SoC bounds (10%–90%), and equivalent full cycles (EFC).
+        </p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="resetBtn" type="button">Reset Preset</button>
+        <button class="btn btn-teal" id="exportBtn" type="button">Export CSV</button>
+      </div>
+    </section>
+
+    <section class="presets-bar">
+      <div class="presets-label">
+        <span>Co-Location Presets (MATLAB Benchmarked)</span>
+        <span>Click to load</span>
+      </div>
+      <div class="presets-grid" id="presetsGrid"></div>
+    </section>
+
+    <section class="status-banner" id="statusBanner">
+      <div id="statusText">Evaluating 24-hour co-located dispatch...</div>
+      <span class="status-pill" id="statusPill">BESS ACTIVE</span>
+    </section>
+
+    <section class="workspace">
+      <div>
+        <div class="panel">
+          <div class="panel-title">
+            <span>1. Co-Location &amp; POI Cap</span>
+            <span id="durBadge">4.0 h</span>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="poiCap">POI Export Cap</label>
+              <span class="field-hint">Grid limit</span>
+            </div>
+            <div class="input-row">
+              <input type="number" id="poiCap" value="150" min="10" max="2000" step="5" />
+              <span class="unit-tag">MW</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="solarScale">Solar PV Scaling</label>
+              <span class="field-hint" id="solarHint">100%</span>
+            </div>
+            <div class="input-row">
+              <input type="range" id="solarScale" min="0.5" max="1.6" step="0.05" value="1.0" />
+              <span class="unit-tag">×</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="windScale">Wind Scaling</label>
+              <span class="field-hint" id="windHint">100%</span>
+            </div>
+            <div class="input-row">
+              <input type="range" id="windScale" min="0.5" max="1.6" step="0.05" value="1.0" />
+              <span class="unit-tag">×</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>2. BESS Sizing &amp; Efficiency</span>
+            <span id="rteBadge">RTE 90.3%</span>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="bessPower">BESS Inverter Power</label>
+            </div>
+            <div class="input-row">
+              <input type="number" id="bessPower" value="60" min="5" max="1000" step="5" />
+              <span class="unit-tag">MW</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="bessEnergy">BESS Energy Capacity</label>
+            </div>
+            <div class="input-row">
+              <input type="number" id="bessEnergy" value="240" min="10" max="5000" step="10" />
+              <span class="unit-tag">MWh</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="etaChg">Charge / Discharge Eff. (η)</label>
+            </div>
+            <div class="input-row">
+              <input type="number" id="etaChg" value="0.95" min="0.75" max="0.99" step="0.01" />
+              <span class="unit-tag">pu</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="peakFloor">Evening Discharge Floor (17–22h)</label>
+            </div>
+            <div class="input-row">
+              <input type="number" id="peakFloor" value="120" min="0" max="1000" step="5" />
+              <span class="unit-tag">MW</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Raw Curtailment</div>
+            <div class="kpi-val" id="kpiRawCurt">—</div>
+            <div class="kpi-sub">Above POI cap</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Remaining Curtailment</div>
+            <div class="kpi-val" id="kpiRemCurt">—</div>
+            <div class="kpi-sub" id="kpiRecoveredSub">Recovered: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Discharged (AC)</div>
+            <div class="kpi-val" id="kpiDis">—</div>
+            <div class="kpi-sub" id="kpiNetSub">Net stored: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Equivalent Full Cycles</div>
+            <div class="kpi-val" id="kpiEFC">—</div>
+            <div class="kpi-sub" id="kpiSocSub">SoC: —</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">24-Hour Hybrid Generation, POI Export &amp; BESS State of Charge</div>
+            <div class="chart-note">Dashed: Hybrid PV+Wind • Teal: POI Export • Aqua: SoC (%)</div>
+          </div>
+          <div id="dispatchChart" class="plot-box"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Hourly BESS Charge / Discharge Power</div>
+            <div class="chart-note">+ Charge (MW) / − Discharge (MW)</div>
+          </div>
+          <div id="bessPowerChart" class="plot-box-sm"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>24-Hour Co-Location Summary</span>
+            <span>MATLAB Benchmark Parity</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Metric</th><th>Value</th><th>Notes</th></tr>
+            </thead>
+            <tbody id="summaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      <strong>Engineering Notice:</strong> Pre-study dispatch screening using rule-based curtailment capture and evening firming. Always validate bankable BESS sizing against multi-year weather datasets, degradation curves, and grid-code reactive requirements.
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>AIR | Power Engineering</strong>
+        <div class="tagline">Learn. Simulate. Analyse. Engineer.</div>
+      </div>
+      <div>100% Client-Side Computation • Zero Data Sent to Any Server</div>
+    </div>
+  </footer>
+
+  <script>
+    const PV_BASE   = [0,0,0,0,0,5,25,65,110,150,180,195,190,170,135,85,35,8,0,0,0,0,0,0];
+    const WIND_BASE = [55,60,62,58,52,48,42,35,30,28,25,24,26,30,38,48,60,72,80,78,70,64,58,56];
+
+    const PRESETS = [
+      { id: 'ref240', name: 'Reference 60 MW / 240 MWh', sub: '150 MW POI • 4h • Benchmark', poiCap: 150, solarScale: 1.0, windScale: 1.0, bessPower: 60, bessEnergy: 240, eta: 0.95, peakFloor: 120 },
+      { id: 'highpv', name: 'Solar-Heavy Co-Location', sub: '150 MW POI • 1.35× PV', poiCap: 150, solarScale: 1.35, windScale: 1.0, bessPower: 80, bessEnergy: 320, eta: 0.95, peakFloor: 120 },
+      { id: 'tightpoi', name: 'Constrained POI (120 MW)', sub: '120 MW cap • 100 MW / 400 MWh', poiCap: 120, solarScale: 1.0, windScale: 1.0, bessPower: 100, bessEnergy: 400, eta: 0.95, peakFloor: 100 }
+    ];
+
+    let activeId = 'ref240';
+    let lastSim = null;
+    const el = (id) => document.getElementById(id);
+
+    function renderPresets() {
+      const g = el('presetsGrid');
+      g.innerHTML = '';
+      PRESETS.forEach((p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'preset-btn' + (p.id === activeId ? ' active' : '');
+        b.innerHTML = `<span class="preset-title">${p.name}</span><span class="preset-sub">${p.sub}</span>`;
+        b.addEventListener('click', () => loadPreset(p.id));
+        g.appendChild(b);
+      });
+    }
+
+    function loadPreset(id) {
+      const p = PRESETS.find((x) => x.id === id) || PRESETS[0];
+      activeId = p.id;
+      el('poiCap').value = p.poiCap;
+      el('solarScale').value = p.solarScale;
+      el('windScale').value = p.windScale;
+      el('bessPower').value = p.bessPower;
+      el('bessEnergy').value = p.bessEnergy;
+      el('etaChg').value = p.eta;
+      el('peakFloor').value = p.peakFloor;
+      renderPresets();
+      runSim();
+    }
+
+    function runSim() {
+      const poiCap = Math.max(1, Number(el('poiCap').value) || 150);
+      const sScale = Number(el('solarScale').value) || 1.0;
+      const wScale = Number(el('windScale').value) || 1.0;
+      const pMax = Math.max(1, Number(el('bessPower').value) || 60);
+      const eCap = Math.max(10, Number(el('bessEnergy').value) || 240);
+      const eta = Math.min(Math.max(Number(el('etaChg').value) || 0.95, 0.5), 1.0);
+      const floor = Math.max(0, Number(el('peakFloor').value) || 120);
+
+      el('solarHint').textContent = `${Math.round(sScale * 100)}%`;
+      el('windHint').textContent = `${Math.round(wScale * 100)}%`;
+      el('durBadge').textContent = `${(eCap / pMax).toFixed(1)} h`;
+      el('rteBadge').textContent = `RTE ${(eta * eta * 100).toFixed(1)}%`;
+
+      const hybrid = PV_BASE.map((pv, i) => pv * sScale + WIND_BASE[i] * wScale);
+      const socMin = 0.10 * eCap;
+      const socMax = 0.90 * eCap;
+
+      const soc = new Array(25).fill(0);
+      soc[0] = 0.50 * eCap;
+      const pBess = new Array(24).fill(0);
+      const pPoi = new Array(24).fill(0);
+      const curt = new Array(24).fill(0);
+
+      for (let h = 0; h < 24; h++) {
+        const surplus = hybrid[h] - poiCap;
+        if (surplus > 0) {
+          const maxChgSoc = (socMax - soc[h]) / eta;
+          const chg = Math.max(0, Math.min(pMax, surplus, maxChgSoc));
+          pBess[h] = chg;
+          soc[h + 1] = soc[h] + chg * eta;
+          curt[h] = surplus - chg;
+          pPoi[h] = hybrid[h] - chg;
+        } else {
+          const targetFloor = (h >= 17 && h <= 22) ? floor : poiCap;
+          const deficit = Math.max(0, targetFloor - hybrid[h]);
+          const maxDisSoc = (soc[h] - socMin) * eta;
+          const dis = Math.max(0, Math.min(pMax, deficit, maxDisSoc));
+          pBess[h] = -dis;
+          soc[h + 1] = soc[h] - dis / eta;
+          pPoi[h] = hybrid[h] + dis;
+        }
+      }
+
+      const totalHybrid = hybrid.reduce((a, b) => a + b, 0);
+      const rawCurt = hybrid.reduce((a, v) => a + Math.max(0, v - poiCap), 0);
+      const storedNet = pBess.reduce((a, v) => a + (v > 0 ? v * eta : 0), 0);
+      const remCurt = curt.reduce((a, b) => a + b, 0);
+      const totalDis = pBess.reduce((a, v) => a + (v < 0 ? -v : 0), 0);
+      const efc = totalDis / eCap;
+      const socPct = soc.map((s) => (s / eCap) * 100);
+      const minSoc = Math.min(...socPct);
+      const maxSoc = Math.max(...socPct);
+
+      el('kpiRawCurt').textContent = `${rawCurt.toFixed(1)} MWh`;
+      el('kpiRemCurt').textContent = `${remCurt.toFixed(1)} MWh`;
+      el('kpiRecoveredSub').textContent = `Stored net: ${storedNet.toFixed(1)} MWh`;
+      el('kpiDis').textContent = `${totalDis.toFixed(1)} MWh`;
+      el('kpiNetSub').textContent = `Hybrid: ${totalHybrid.toFixed(0)} MWh`;
+      el('kpiEFC').textContent = `${efc.toFixed(2)} EFC`;
+      el('kpiSocSub').textContent = `SoC: ${minSoc.toFixed(0)}%–${maxSoc.toFixed(0)}%`;
+
+      const recoveryPct = rawCurt > 0 ? (((rawCurt - remCurt) / rawCurt) * 100).toFixed(1) : '100.0';
+      el('statusText').innerHTML = `<strong>CO-LOCATION SUMMARY:</strong> Recovered <strong>${recoveryPct}%</strong> of raw curtailment above ${poiCap} MW POI cap, delivering <strong>${totalDis.toFixed(1)} MWh AC</strong> (${efc.toFixed(2)} EFC).`;
+      el('statusPill').textContent = `${efc.toFixed(2)} EFC • ${minSoc.toFixed(0)}–${maxSoc.toFixed(0)}% SOC`;
+
+      el('summaryBody').innerHTML = `
+        <tr><td>Total Hybrid Generation</td><td class="mono">${totalHybrid.toFixed(1)} MWh</td><td>PV + Wind over 24 hours</td></tr>
+        <tr><td>Raw Curtailment (&gt; POI Cap)</td><td class="mono">${rawCurt.toFixed(1)} MWh</td><td>Unmitigated surplus above ${poiCap} MW</td></tr>
+        <tr><td>Net Energy Stored in BESS</td><td class="mono">${storedNet.toFixed(1)} MWh</td><td>After η_chg = ${(eta * 100).toFixed(0)}%</td></tr>
+        <tr><td>Remaining Curtailment</td><td class="mono">${remCurt.toFixed(1)} MWh</td><td>Clipped after BESS power/SoC limits</td></tr>
+        <tr><td>Total Discharged (AC) &amp; EFC</td><td class="mono">${totalDis.toFixed(1)} MWh (${efc.toFixed(2)} EFC)</td><td>SoC end: ${socPct[24].toFixed(1)}%</td></tr>
+      `;
+
+      lastSim = { poiCap, pMax, eCap, eta, totalHybrid, rawCurt, storedNet, remCurt, totalDis, efc, minSoc, maxSoc, endSoc: socPct[24] };
+
+      const hours24 = Array.from({ length: 24 }, (_, i) => i);
+      const hours25 = Array.from({ length: 25 }, (_, i) => i);
+
+      Plotly.react('dispatchChart', [
+        { x: hours24, y: hybrid, mode: 'lines', name: 'Hybrid PV+Wind (MW)', line: { color: '#94A3B8', width: 2, dash: 'dash' } },
+        { x: hours24, y: pPoi, mode: 'lines', name: 'POI Export (MW)', line: { color: '#14B8A6', width: 2.6 } },
+        { x: hours25, y: socPct, mode: 'lines', name: 'BESS SoC (%)', yaxis: 'y2', line: { color: '#7DE0D4', width: 2.2 } }
+      ], {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: '#0B1629',
+        margin: { l: 54, r: 54, t: 18, b: 44 },
+        font: { family: 'Inter, sans-serif', color: '#CBD5E1', size: 12 },
+        xaxis: { title: 'Hour of Day', gridcolor: 'rgba(125,224,212,0.12)' },
+        yaxis: { title: 'Power (MW)', gridcolor: 'rgba(125,224,212,0.12)' },
+        yaxis2: { title: 'SoC (%)', overlaying: 'y', side: 'right', range: [0, 100], showgrid: false },
+        shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: poiCap, y1: poiCap, line: { color: '#F59E0B', width: 1.5, dash: 'dot' } }],
+        legend: { orientation: 'h', x: 0, y: 1.14, font: { size: 11 } }
+      }, { responsive: true, displayModeBar: false });
+
+      Plotly.react('bessPowerChart', [{
+        x: hours24,
+        y: pBess,
+        type: 'bar',
+        name: 'BESS Power (MW)',
+        marker: { color: pBess.map((v) => v >= 0 ? '#14B8A6' : '#F59E0B') }
+      }], {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: '#0B1629',
+        margin: { l: 54, r: 20, t: 12, b: 42 },
+        font: { family: 'Inter, sans-serif', color: '#CBD5E1', size: 12 },
+        xaxis: { title: 'Hour of Day', gridcolor: 'rgba(125,224,212,0.12)' },
+        yaxis: { title: 'MW (+Chg / −Dis)', gridcolor: 'rgba(125,224,212,0.12)' }
+      }, { responsive: true, displayModeBar: false });
+    }
+
+    function exportCSV() {
+      if (!lastSim) return;
+      const s = lastSim;
+      const rows = [
+        ['AIR GridLab Solver 04 — BESS & Co-Location Sizer', ''],
+        ['POI Export Cap (MW)', s.poiCap],
+        ['BESS Inverter Power (MW)', s.pMax],
+        ['BESS Energy Capacity (MWh)', s.eCap],
+        ['Efficiency eta', s.eta],
+        ['Total Hybrid Generation (MWh)', s.totalHybrid.toFixed(2)],
+        ['Raw Curtailment (MWh)', s.rawCurt.toFixed(2)],
+        ['Net Stored in BESS (MWh)', s.storedNet.toFixed(2)],
+        ['Remaining Curtailment (MWh)', s.remCurt.toFixed(2)],
+        ['Total Discharged AC (MWh)', s.totalDis.toFixed(2)],
+        ['Equivalent Full Cycles (EFC)', s.efc.toFixed(4)],
+        ['SoC Min / Max / End (%)', `${s.minSoc.toFixed(1)} / ${s.maxSoc.toFixed(1)} / ${s.endSoc.toFixed(1)}`]
+      ];
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AIR_GridLab_Solver04_BESS_${s.pMax}MW_${s.eCap}MWh.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    ['poiCap', 'solarScale', 'windScale', 'bessPower', 'bessEnergy', 'etaChg', 'peakFloor'].forEach((id) => {
+      el(id).addEventListener('input', runSim);
+    });
+    el('resetBtn').addEventListener('click', () => loadPreset(activeId));
+    el('exportBtn').addEventListener('click', exportCSV);
+
+    loadPreset('ref240');
+  </script>
+</body>
+</html>
