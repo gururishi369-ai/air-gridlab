@@ -912,7 +912,7 @@
         <div>
           <div class="eyebrow">
             <span class="pulse-dot"></span>
-            3 Live Solvers • 100% Client-Side • MATLAB Verified
+            4 Live Solvers • 100% Client-Side • MATLAB Verified
           </div>
           <h1>
             Interactive <span>power systems</span> screening workbench.
@@ -922,7 +922,7 @@
           </p>
 
           <div class="hero-actions">
-            <a href="#solvers" class="btn-primary">Open Solvers Suite (3 Live) ↓</a>
+            <a href="#solvers" class="btn-primary">Open Solvers Suite (4 Live) ↓</a>
             <a href="./solvers/weak-grid-scr/" class="btn-secondary">Try Latest: SCR / WSCR →</a>
           </div>
 
@@ -1075,7 +1075,7 @@
             <div>
               <div class="card-top">
                 <span class="version-tag">SOLVER 04 • STORAGE</span>
-                <span class="badge badge-soon">V4 • Next Up</span>
+                <span class="badge badge-live">● V4 • LIVE</span>
               </div>
               <h3>BESS &amp; Co-Location Sizer</h3>
               <p>
@@ -1089,7 +1089,7 @@
             </div>
             <div class="card-footer">
               <a href="https://airpulse.substack.com/s/air-matlab" target="_blank" rel="noopener" class="version-tag">Tie-in: AIR MATLAB Day 7 ↗</a>
-              <span class="card-btn disabled">In Development</span>
+              <a href="./solvers/bess-colocation/" class="card-btn">Open Solver →</a>
             </div>
           </article>
         </div>
@@ -1263,19 +1263,19 @@
         ]
       },
       {
-        url: 'gridlab://solvers/bess-colocation/ [next]',
+        url: 'gridlab://solvers/bess-colocation/',
         title: 'BESS & Co-Location Sizer',
         sub: '24-hour SoC envelope • POI export cap & solar curtailment recovery',
-        badge: 'V4 • NEXT UP',
-        badgeClass: 'badge-soon',
+        badge: '● V4 • LIVE',
+        badgeClass: 'badge-live',
         canvasTag: '24-H SOC & CURTAILMENT PREVIEW',
         eq: 'SoC(t+1) = SoC(t) + (η_c·P_ch − P_dis/η_d) / E_cap',
-        href: '#upcoming',
-        live: false,
+        href: './solvers/bess-colocation/',
+        live: true,
         kpis: [
           { label: 'Duration Target', val: '4.0 Hours', cls: '' },
           { label: 'SoC Window', val: '10% – 90%', cls: '' },
-          { label: 'Release Status', val: 'In Build', cls: 'amber' }
+          { label: 'Dispatch EFC', val: '1.14 EFC', cls: '' }
         ]
       }
     ];
