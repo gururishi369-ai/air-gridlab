@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drone — Control Engineering — All Cases Simulator | AIR Control Lab</title>
+  <style>
+    /* ==========================================================================
+       AIR GRIDLAB DARK ENGINEERING THEME (100% Offline, Zero External JS)
+       ========================================================================== */
+    :root {
+      --bg-navy: #0C1A30;
+      --bg-deep: #07101E;
+      --bg-card: #102A43;
+      --bg-card-dark: #0F172A;
+      --bg-elevated: #143352;
+      --border-subtle: rgba(125, 224, 212, 0.16);
+      --border-strong: rgba(20, 184, 166, 0.45);
+
+      --teal-primary: #0D9488;
+      --teal-bright: #14B8A6;
+      --aqua: #7DE0D4;
+      --cyan-mpc: #38BDF8;
+      --amber: #D97706;
+      --amber-bright: #F59E0B;
+      --red: #EF4444;
+      --emerald: #34D399;
+
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-navy);
+      background-image:
+        radial-gradient(circle at 14% 8%, rgba(13, 148, 136, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(125, 224, 212, 0.08), transparent 38%),
+        linear-gradient(rgba(125, 224, 212, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125, 224, 212, 0.03) 1px, transparent 1px);
+      background-size: auto, auto, 36px 36px, 36px 36px;
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       1. TOP AIR | CONTROL LAB NAVBAR + DYNAMIC HEADER
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 18, 36, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--teal-primary), #0F766E);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 14px rgba(20, 184, 166, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-sep { color: var(--text-dim); font-weight: 400; }
+    .brand-sub { color: var(--aqua); font-weight: 600; }
+
+    .quick-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(16, 42, 67, 0.85);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--aqua);
+      background: rgba(13, 148, 136, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .tool-btn.active-teal {
+      background: var(--teal-primary);
+      border-color: var(--aqua);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(20, 184, 166, 0.4);
+    }
+
+    .tool-btn.active-amber {
+      background: rgba(217, 119, 6, 0.28);
+      border-color: var(--amber-bright);
+      color: #FDE68A;
+    }
+
+    .tool-btn.active-red {
+      background: rgba(239, 68, 68, 0.26);
+      border-color: var(--red);
+      color: #FCA5A5;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 18px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .title-banner {
+      background: linear-gradient(135deg, rgba(16, 42, 67, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .title-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dynamic-h1 {
+      font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+    }
+
+    .dynamic-sub {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--aqua);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(13, 148, 136, 0.18);
+      border: 1px solid rgba(125, 224, 212, 0.38);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--aqua);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal-bright);
+      box-shadow: 0 0 8px var(--teal-bright);
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* ==========================================================================
+       2. CENTER-TOP STAGE: INTERACTIVE 2.5D DRONE CANVAS + WARNING BOX
+       ========================================================================== */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 0.85fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(16, 42, 67, 0.86), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--aqua);
+    }
+
+    .panel-hint {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .drone-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 320px;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(13, 148, 136, 0.14), transparent 62%),
+        var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .drone-canvas-wrap:active { cursor: grabbing; }
+
+    #droneCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .crash-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 16, 30, 0.88);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .crash-overlay.visible { display: flex; }
+
+    .crash-title {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--red);
+      letter-spacing: 0.04em;
+    }
+
+    .crash-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      max-width: 340px;
+    }
+
+    /* Warning Box (Right of Drone Stage) */
+    .warning-panel {
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .warning-panel.state-stable {
+      border-color: rgba(20, 184, 166, 0.55);
+      box-shadow: 0 0 22px rgba(13, 148, 136, 0.14);
+    }
+
+    .warning-panel.state-warn {
+      border-color: rgba(245, 158, 11, 0.65);
+      box-shadow: 0 0 24px rgba(217, 119, 6, 0.18);
+    }
+
+    .warning-panel.state-danger {
+      border-color: rgba(239, 68, 68, 0.78);
+      box-shadow: 0 0 26px rgba(239, 68, 68, 0.22);
+    }
+
+    .warn-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 16, 30, 0.72);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+
+    .warn-svg {
+      width: 46px;
+      height: 46px;
+      filter: drop-shadow(0 0 8px rgba(125, 224, 212, 0.35));
+    }
+
+    .warn-badge {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .badge-stable { background: rgba(13, 148, 136, 0.22); color: var(--aqua); border: 1px solid rgba(125, 224, 212, 0.45); }
+    .badge-warn { background: rgba(217, 119, 6, 0.22); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.5); }
+    .badge-danger { background: rgba(239, 68, 68, 0.24); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.55); }
+
+    .warn-message-box {
+      flex: 1;
+      background: rgba(7, 16, 30, 0.68);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .warn-msg-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .warn-msg-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .live-math-box {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--aqua);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .math-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .math-row span:first-child { color: var(--text-dim); }
+
+    /* ==========================================================================
+       3. MIDDLE CONTROL & STABILITY BAR (WIREFRAME LAYOUT)
+       ========================================================================== */
+    .control-bar {
+      background: linear-gradient(180deg, rgba(16, 42, 67, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 1.05fr 1.45fr 0.72fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .bar-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .control-select {
+      width: 100%;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .control-select:focus, .control-select:hover { border-color: var(--aqua); }
+
+    /* Stability Gradient Gauge + KPI Pills */
+    .stability-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stab-gauge-wrap {
+      position: relative;
+      padding-bottom: 14px;
+    }
+
+    .stab-bar {
+      height: 14px;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #EF4444 0%, #D97706 42%, #0D9488 76%, #7DE0D4 100%);
+      border: 1px solid rgba(248, 250, 252, 0.22);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .stab-pointer {
+      position: absolute;
+      top: 11px;
+      left: 90%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: left 0.1s linear;
+      pointer-events: none;
+    }
+
+    .ptr-stem { width: 2px; height: 9px; background: #F8FAFC; }
+    .ptr-tri {
+      width: 0; height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 7px solid #F8FAFC;
+    }
+
+    .stab-msg {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--aqua);
+    }
+
+    .kpi-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .kpi-pill {
+      background: rgba(7, 16, 30, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 5px 7px;
+      text-align: center;
+    }
+
+    .kpi-pill-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .kpi-pill-val {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .bar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-btn {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .btn-csv {
+      background: rgba(13, 148, 136, 0.2);
+      color: var(--aqua);
+    }
+    .btn-csv:hover { background: var(--teal-primary); color: #fff; }
+
+    .btn-reset {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: rgba(148, 163, 184, 0.3);
+      color: var(--text-main);
+    }
+    .btn-reset:hover { border-color: var(--amber-bright); color: #FDE68A; }
+
+    /* ==========================================================================
+       4. BOTTOM GRID: CONTROL PARAMETERS OFFSET + 4-TAB ANALYTICS PANEL
+       ========================================================================== */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 1.18fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .preset-chip {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(7, 16, 30, 0.8);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .preset-chip:hover { border-color: var(--aqua); color: var(--text-main); }
+    .preset-chip.active {
+      background: var(--teal-primary);
+      border-color: var(--aqua);
+      color: #fff;
+    }
+
+    .params-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .param-box {
+      background: rgba(7, 16, 30, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .param-box-title {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--aqua);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.76rem;
+    }
+
+    .slider-lbl { color: var(--text-main); font-weight: 500; }
+    .slider-val { font-family: var(--font-mono); font-size: 0.73rem; font-weight: 700; color: var(--aqua); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #1E293B;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--aqua);
+      border: 2px solid var(--bg-deep);
+      box-shadow: 0 0 7px rgba(125, 224, 212, 0.6);
+      cursor: pointer;
+    }
+
+    /* Analytics 4-Tab Panel */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 8px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover { color: var(--text-main); background: rgba(16, 42, 67, 0.7); }
+    .tab-btn.active {
+      color: var(--aqua);
+      background: rgba(13, 148, 136, 0.2);
+      border-color: var(--border-strong);
+    }
+
+    .tab-pane {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 295px;
+    }
+
+    .tab-pane.active { display: flex; }
+
+    .canvas-box {
+      flex: 1;
+      min-height: 255px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .canvas-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-line { width: 13px; height: 3px; border-radius: 2px; display: inline-block; }
+    .leg-dash { width: 13px; height: 0; border-top: 2px dashed #F8FAFC; display: inline-block; }
+
+    /* Tab 3: Motor Mixer Bars */
+    .mixer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    .motor-card {
+      background: rgba(7, 16, 30, 0.76);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .motor-card.sat { border-color: var(--amber-bright); }
+    .motor-card.fault { border-color: var(--red); background: rgba(239, 68, 68, 0.08); }
+
+    .mc-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .mc-bar-bg {
+      height: 10px;
+      background: #1E293B;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mc-bar-fill {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, var(--teal-primary), var(--aqua));
+      transition: width 0.06s linear;
+    }
+
+    .mc-stats {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+
+    .lift-summary {
+      background: rgba(7, 16, 30, 0.76);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+    }
+
+    /* Tab 4: Equations & Architecture */
+    .eq-pane {
+      background: rgba(7, 16, 30, 0.76);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      overflow-y: auto;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .eq-pane h4 {
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .eq-formula {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: var(--aqua);
+      background: #040B14;
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 8px 10px;
+      white-space: pre-wrap;
+    }
+
+    .eq-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .eq-list {
+      padding-left: 16px;
+      font-size: 0.77rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .stage-grid, .control-bar, .bottom-grid { grid-template-columns: 1fr; }
+      .bar-actions { flex-direction: row; }
+      .bar-actions .action-btn { flex: 1; }
+    }
+
+    @media (max-width: 640px) {
+      .params-split, .mixer-grid, .eq-cols { grid-template-columns: 1fr; }
+      .kpi-pills { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       1. TOP AIR | CONTROL LAB NAVIGATION BAR
+       ====================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F8FAFC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12c2.2-6 4.4-6 6.6 0s4.4 6 6.6 0 4.4-6 6.8 0" />
+            <circle cx="12" cy="12" r="9.5" stroke="#7DE0D4" stroke-opacity="0.6" stroke-width="1.4" />
+          </svg>
+        </span>
+        <span>AIR <span class="brand-sep">|</span> <span class="brand-sub">Control Lab</span></span>
+      </div>
+
+      <div class="quick-toolbar" role="toolbar" aria-label="Simulation Controls">
+        <button type="button" class="tool-btn active-teal" id="btnPlayPause">❚❚ Pause</button>
+        <button type="button" class="tool-btn" id="btnStep">↗ Step +15°</button>
+        <button type="button" class="tool-btn" id="btnGust">⚡ Wind Gust</button>
+        <button type="button" class="tool-btn" id="btnFault">⚠ M1 25% Fault: OFF</button>
+        <button type="button" class="tool-btn" id="btnAutoDemo">◎ Auto-Demo: OFF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- Dynamic Title Header -->
+    <section class="title-banner">
+      <div class="title-left">
+        <h1 class="dynamic-h1" id="dynamicTitle">Drone — Control Engineering — Case 1 — Type 1</h1>
+        <div class="dynamic-sub">
+          <span id="dynamicArch">Standard PID (Single-Loop Attitude) • RK4 Fixed Sub-Step (dt = 5 ms)</span>
+        </div>
+      </div>
+      <div class="live-pill">
+        <span class="pulse-dot"></span>
+        <span id="simClock">t = 0.00 s</span>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         2. CENTER-TOP STAGE: INTERACTIVE 2.5D X-QUADCOPTER + WARNING BOX
+         ==================================================================== -->
+    <section class="stage-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Dynamic X-Quadcopter Stage • 2.5D Attitude &amp; Thrust Vectors</span>
+          <span class="panel-hint">Click &amp; drag on canvas to poke/tilt drone</span>
+        </div>
+        <div class="drone-canvas-wrap" id="droneWrap">
+          <canvas id="droneCanvas"></canvas>
+          <div class="crash-overlay" id="crashOverlay">
+            <div class="crash-title">⚠ CRASHED / FLIPPED (±85° LIMIT)</div>
+            <div class="crash-desc">
+              Attitude diverged beyond physical recovery bounds. Adjust controller gains or click <strong>Reset to Default</strong> to restore hover.
+            </div>
+            <button type="button" class="action-btn btn-csv" id="btnCrashReset">↺ Reset to Default</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dedicated Warning Box (Right of Drone Stage) -->
+      <aside class="panel warning-panel state-stable" id="warningPanel" aria-live="polite">
+        <div class="panel-head">
+          <span class="panel-title">Warning &amp; Diagnostics</span>
+        </div>
+
+        <div class="warn-hero">
+          <svg class="warn-svg" id="warnSvg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M24 6L43 40H5L24 6Z" stroke="#7DE0D4" stroke-width="3" stroke-linejoin="round" fill="rgba(13, 148, 136, 0.18)" />
+            <line x1="24" y1="18" x2="24" y2="29" stroke="#7DE0D4" stroke-width="3.2" stroke-linecap="round" />
+            <circle cx="24" cy="35" r="2.2" fill="#7DE0D4" />
+          </svg>
+          <span class="warn-badge badge-stable" id="warnBadge">STABLE LOCK</span>
+        </div>
+
+        <div class="warn-message-box">
+          <div class="warn-msg-title" id="warnTitle">Nominal Attitude Tracking</div>
+          <p class="warn-msg-text" id="warnText">
+            Controller gains are balanced. Roll and pitch converge cleanly to setpoint with minimal overshoot and healthy actuator margin.
+          </p>
+          <div class="live-math-box" id="liveMathBox">
+            <!-- Dynamically populated per controller (e.g., LQR K1/K2, eigenvalues, SMC s, Cascaded rate) -->
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ====================================================================
+         3. MIDDLE CONTROL & STABILITY BAR
+         ==================================================================== -->
+    <section class="control-bar">
+      <!-- Left: Control Type Dropdown -->
+      <div>
+        <label class="bar-label" for="controlType">Control Type</label>
+        <select id="controlType" class="control-select">
+          <option value="pid" selected>Case 1 — Type 1: Standard PID (Single-Loop Attitude)</option>
+          <option value="cascaded">Case 2 — Type 2: Cascaded PID (Outer Angle + Inner Rate)</option>
+          <option value="lqr">Case 3 — Type 3: LQR (Linear Quadratic Regulator — CARE)</option>
+          <option value="smc">Case 4 — Type 4: SMC (Sliding Mode Control)</option>
+          <option value="mpc">Case 5 — Type 5: MPC (Receding-Horizon Predictive)</option>
+        </select>
+      </div>
+
+      <!-- Center: Stability Bar + Pointer + KPI Pills -->
+      <div class="stability-col">
+        <span class="bar-label" style="margin-bottom:0;">Stability:</span>
+        <div class="stab-gauge-wrap">
+          <div class="stab-bar"></div>
+          <div class="stab-pointer" id="stabPointer" style="left:94%;">
+            <div class="ptr-stem"></div>
+            <div class="ptr-tri"></div>
+          </div>
+        </div>
+        <div class="stab-msg" id="stabMsg">STABLE LOCK • Score 96%</div>
+        <div class="kpi-pills">
+          <div class="kpi-pill">
+            <div class="kpi-pill-lbl">Score</div>
+            <div class="kpi-pill-val" id="kpiScore">96%</div>
+          </div>
+          <div class="kpi-pill">
+            <div class="kpi-pill-lbl">Overshoot</div>
+            <div class="kpi-pill-val" id="kpiOvershoot">0.0°</div>
+          </div>
+          <div class="kpi-pill">
+            <div class="kpi-pill-lbl">Damping / Margin</div>
+            <div class="kpi-pill-val" id="kpiMargin">ζ 0.85</div>
+          </div>
+          <div class="kpi-pill">
+            <div class="kpi-pill-lbl">RMS Effort</div>
+            <div class="kpi-pill-val" id="kpiRms">0.00 N·m</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Export CSV & Reset to Default -->
+      <div class="bar-actions">
+        <button type="button" class="action-btn btn-csv" id="btnExport">⬇ Export CSV</button>
+        <button type="button" class="action-btn btn-reset" id="btnReset">↺ Reset to Default</button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         4. BOTTOM GRID: CONTROL PARAMETERS OFFSET + 4-TAB ANALYTICS
+         ==================================================================== -->
+    <section class="bottom-grid">
+      <!-- Left: Control Parameters Offset -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Control Parameters Offset</span>
+          <span class="panel-hint" id="presetContextLabel">Case 1 Presets</span>
+        </div>
+
+        <div class="preset-row" id="presetRow">
+          <button type="button" class="preset-chip active" data-scenario="nominal">Nominal Optimal</button>
+          <button type="button" class="preset-chip" data-scenario="aggressive">Aggressive / Ringing</button>
+          <button type="button" class="preset-chip" data-scenario="wind">Heavy Wind Gust</button>
+          <button type="button" class="preset-chip" data-scenario="stress">Stress / Instability</button>
+        </div>
+
+        <div class="params-split">
+          <!-- Controller-Specific Dynamic Sliders -->
+          <div class="param-box">
+            <div class="param-box-title" id="ctrlParamTitle">PID Gains &amp; Filter</div>
+            <div id="ctrlSlidersContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+
+          <!-- Plant & Environment Offsets -->
+          <div class="param-box">
+            <div class="param-box-title">Plant &amp; Environment Offsets</div>
+            <div class="slider-row">
+              <div class="slider-top"><span class="slider-lbl">Target Roll Setpoint</span><span class="slider-val" id="valRollSp">+0.0°</span></div>
+              <input type="range" id="slRollSp" min="-30" max="30" step="0.5" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span class="slider-lbl">Target Pitch Setpoint</span><span class="slider-val" id="valPitchSp">+0.0°</span></div>
+              <input type="range" id="slPitchSp" min="-30" max="30" step="0.5" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span class="slider-lbl">Steady Wind Torque</span><span class="slider-val" id="valWind">+0.00 N·m</span></div>
+              <input type="range" id="slWind" min="-3.0" max="3.0" step="0.05" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span class="slider-lbl">Inertia Scale (I)</span><span class="slider-val" id="valInertia">1.00×</span></div>
+              <input type="range" id="slInertia" min="0.5" max="2.5" step="0.05" value="1.0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span class="slider-lbl">Motor Lag τ</span><span class="slider-val" id="valLag">20 ms</span></div>
+              <input type="range" id="slLag" min="0" max="120" step="5" value="20" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span class="slider-lbl">Sensor Noise</span><span class="slider-val" id="valNoise">0.00°</span></div>
+              <input type="range" id="slNoise" min="0" max="2.5" step="0.05" value="0" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: 4-Tab Live Engineering Analytics Panel -->
+      <div class="panel">
+        <div class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="scope">1. Oscilloscope (Time)</button>
+          <button type="button" class="tab-btn" data-tab="phase">2. Phase Plane (θ vs ω)</button>
+          <button type="button" class="tab-btn" data-tab="mixer">3. Motor Mixer &amp; Telemetry</button>
+          <button type="button" class="tab-btn" data-tab="equations">4. Equations &amp; Architecture</button>
+        </div>
+
+        <!-- Tab 1: Oscilloscope -->
+        <div class="tab-pane active" id="tab-scope">
+          <div class="legend-strip">
+            <span class="leg-item"><span class="leg-dash"></span>Roll Setpoint</span>
+            <span class="leg-item"><span class="leg-line" style="background:#14B8A6;"></span>Roll φ (°)</span>
+            <span class="leg-item"><span class="leg-line" style="background:#7DE0D4;"></span>Pitch θ (°)</span>
+            <span class="leg-item"><span class="leg-line" style="background:#F59E0B;"></span>Torque u (N·m)</span>
+            <span class="leg-item" id="mpcLegItem" style="display:none;"><span class="leg-dash" style="border-color:#38BDF8;"></span>MPC Horizon</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="scopeCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Tab 2: Phase Plane -->
+        <div class="tab-pane" id="tab-phase">
+          <div class="legend-strip">
+            <span class="leg-item"><span class="leg-line" style="background:#14B8A6;"></span>Roll Trajectory (e vs ω)</span>
+            <span class="leg-item" id="smcLegItem" style="display:none;"><span class="leg-dash" style="border-color:#F59E0B;"></span>Sliding Surface s = 0</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="phaseCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Tab 3: Motor Mixer & Telemetry -->
+        <div class="tab-pane" id="tab-mixer">
+          <div class="mixer-grid">
+            <div class="motor-card" id="mc0">
+              <div class="mc-head"><span>M1 • Front-Left (CW)</span><span id="mcPct0">50%</span></div>
+              <div class="mc-bar-bg"><div class="mc-bar-fill" id="mcBar0"></div></div>
+              <div class="mc-stats"><span id="mcPwm0">1500 µs</span><span id="mcRpm0">5200 RPM</span><span id="mcN0">3.68 N</span></div>
+            </div>
+            <div class="motor-card" id="mc1">
+              <div class="mc-head"><span>M2 • Front-Right (CCW)</span><span id="mcPct1">50%</span></div>
+              <div class="mc-bar-bg"><div class="mc-bar-fill" id="mcBar1"></div></div>
+              <div class="mc-stats"><span id="mcPwm1">1500 µs</span><span id="mcRpm1">5200 RPM</span><span id="mcN1">3.68 N</span></div>
+            </div>
+            <div class="motor-card" id="mc2">
+              <div class="mc-head"><span>M3 • Rear-Right (CW)</span><span id="mcPct2">50%</span></div>
+              <div class="mc-bar-bg"><div class="mc-bar-fill" id="mcBar2"></div></div>
+              <div class="mc-stats"><span id="mcPwm2">1500 µs</span><span id="mcRpm2">5200 RPM</span><span id="mcN2">3.68 N</span></div>
+            </div>
+            <div class="motor-card" id="mc3">
+              <div class="mc-head"><span>M4 • Rear-Left (CCW)</span><span id="mcPct3">50%</span></div>
+              <div class="mc-bar-bg"><div class="mc-bar-fill" id="mcBar3"></div></div>
+              <div class="mc-stats"><span id="mcPwm3">1500 µs</span><span id="mcRpm3">5200 RPM</span><span id="mcN3">3.68 N</span></div>
+            </div>
+          </div>
+          <div class="lift-summary">
+            <span>Total Lift: <strong id="totLift" style="color:var(--aqua);">14.72 N</strong> (Hover: 14.72 N)</span>
+            <span>Actuator Status: <strong id="actStatus" style="color:var(--emerald);">NOMINAL</strong></span>
+          </div>
+        </div>
+
+        <!-- Tab 4: Equations & Architecture -->
+        <div class="tab-pane" id="tab-equations">
+          <div class="eq-pane" id="eqPane"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * ========================================================================
+     * AIR CONTROL LAB — DRONE ALL-CASES SIMULATOR
+     * Cases: 1. Standard PID | 2. Cascaded PID | 3. LQR (CARE) | 4. SMC | 5. MPC
+     * Physics: Fixed-step RK4 (dt = 0.005s) + 1st-order Motor Lag + Fault Model
+     * ========================================================================
+     */
+    (function () {
+      'use strict';
+
+      // ---------------- PHYSICAL CONSTANTS ----------------
+      const I_BASE = 0.025;       // Base rotational inertia (kg*m^2)
+      const C_DAMP = 0.04;        // Aerodynamic rotational damping (N*m*s/rad)
+      const MASS = 1.5;           // kg
+      const GRAV = 9.81;          // m/s^2
+      const HOVER_TOTAL = MASS * GRAV; // 14.715 N
+      const HOVER_MOTOR = HOVER_TOTAL / 4; // 3.679 N
+      const ARM_LEN = 0.22;       // m
+      const MAX_TORQUE_BASE = 4.5;// N*m
+      const MAX_ANGLE_DEG = 85;
+      const MAX_ANGLE_RAD = (MAX_ANGLE_DEG * Math.PI) / 180;
+      const DT = 0.005;           // Fixed RK4 sub-step (200 Hz)
+      const SCOPE_WINDOW = 10.0;  // Seconds
+
+      // ---------------- CONTROLLER METADATA & PARAMETER SPECS ----------------
+      const CASES = {
+        pid: {
+          num: 1,
+          title: 'Drone — Control Engineering — Case 1 — Type 1',
+          arch: 'Standard PID (Single-Loop Attitude) • Filtered Derivative + Anti-Windup',
+          paramTitle: 'Standard PID Parameters',
+          csvTag: 'case1-type1-pid',
+          params: [
+            { key: 'kp', label: 'Proportional (Kp)', min: 0, max: 16, step: 0.1, val: 5.2, unit: '' },
+            { key: 'ki', label: 'Integral (Ki)', min: 0, max: 8, step: 0.1, val: 1.4, unit: '' },
+            { key: 'kd', label: 'Derivative (Kd)', min: 0, max: 6, step: 0.05, val: 1.6, unit: '' },
+            { key: 'nd', label: 'Deriv. Filter (N)', min: 5, max: 100, step: 1, val: 35, unit: ' rad/s' },
+            { key: 'aw', label: 'Anti-Windup Clamp', min: 0.2, max: 3.0, step: 0.1, val: 1.5, unit: ' N·m' }
+          ],
+          presets: {
+            nominal:    { kp: 5.2, ki: 1.4, kd: 1.6, nd: 35, aw: 1.5, rollSp: 0, wind: 0 },
+            aggressive: { kp: 13.5, ki: 0.8, kd: 0.25, nd: 60, aw: 1.5, rollSp: 15, wind: 0 },
+            wind:       { kp: 6.5, ki: 3.2, kd: 1.8, nd: 35, aw: 2.5, rollSp: 0, wind: 1.8 },
+            stress:     { kp: 15.0, ki: 7.5, kd: 0.05, nd: 80, aw: 3.0, rollSp: 12, wind: 0.8 }
+          },
+          eqHtml: `
+            <h4>Case 1 — Type 1: Standard Single-Loop Attitude PID</h4>
+            <div class="eq-formula">e(t) = θ_ref − θ_meas
+u(t) = Kp·e(t) + Ki·∫e(t)dt − Kd·ω_filt(t)
+ω_filt(s) = [N / (s + N)] · ω(s)</div>
+            <p>A classic parallel PID loop operating directly on attitude angle error with derivative-on-measurement filtering (bandwidth N) and integrator anti-windup clamping.</p>
+            <div class="eq-cols">
+              <div><strong>Strengths:</strong><ul class="eq-list"><li>Intuitive beginner tuning (P, I, D).</li><li>Zero steady-state error under constant wind when Ki &gt; 0.</li></ul></div>
+              <div><strong>Limitations:</strong><ul class="eq-list"><li>Couples angle stiffness and rate damping.</li><li>High Ki with low Kd violates Routh-Hurwitz stability.</li></ul></div>
+            </div>`
+        },
+        cascaded: {
+          num: 2,
+          title: 'Drone — Control Engineering — Case 2 — Type 2',
+          arch: 'Cascaded PID (Outer Angle P-Loop → Inner Angular Rate PID Loop)',
+          paramTitle: 'Cascaded Dual-Loop Gains',
+          csvTag: 'case2-type2-cascaded-pid',
+          params: [
+            { key: 'kpAng', label: 'Outer Angle (Kp_θ)', min: 0.5, max: 14, step: 0.1, val: 6.0, unit: ' s⁻¹' },
+            { key: 'kpRate', label: 'Inner Rate (Kp_ω)', min: 0.05, max: 3.0, step: 0.02, val: 0.65, unit: '' },
+            { key: 'kiRate', label: 'Inner Rate (Ki_ω)', min: 0, max: 4.0, step: 0.05, val: 0.85, unit: '' },
+            { key: 'kdRate', label: 'Inner Rate (Kd_ω)', min: 0, max: 0.12, step: 0.002, val: 0.015, unit: '' }
+          ],
+          presets: {
+            nominal:    { kpAng: 6.0, kpRate: 0.65, kiRate: 0.85, kdRate: 0.015, rollSp: 0, wind: 0 },
+            aggressive: { kpAng: 12.5, kpRate: 0.25, kiRate: 0.4, kdRate: 0.0, rollSp: 18, wind: 0 },
+            wind:       { kpAng: 6.5, kpRate: 0.85, kiRate: 2.2, kdRate: 0.02, rollSp: 0, wind: 1.8 },
+            stress:     { kpAng: 14.0, kpRate: 0.08, kiRate: 3.5, kdRate: 0.0, rollSp: 15, wind: 0.6 }
+          },
+          eqHtml: `
+            <h4>Case 2 — Type 2: Cascaded PID (PX4 / ArduPilot Architecture)</h4>
+            <div class="eq-formula">Outer Loop:  ω_des = Kp_θ · (θ_ref − θ)
+Inner Loop:  e_ω = ω_des − ω
+             u = Kp_ω·e_ω + Ki_ω·∫e_ω dt + Kd_ω·ė_ω</div>
+            <p>The real-world flight controller standard: the outer loop converts angle error into a target angular rate (rad/s), while the fast inner loop regulates gyro rate directly.</p>
+            <div class="eq-cols">
+              <div><strong>Strengths:</strong><ul class="eq-list"><li>Decouples fast gyro rate rejection from angle tracking.</li><li>Naturally limits angular velocity during large steps.</li></ul></div>
+              <div><strong>Limitations:</strong><ul class="eq-list"><li>Requires tuning inner rate loop before outer angle loop.</li><li>Excessive Kd_ω amplifies gyro sensor noise.</li></ul></div>
+            </div>`
+        },
+        lqr: {
+          num: 3,
+          title: 'Drone — Control Engineering — Case 3 — Type 3',
+          arch: 'LQR Optimal State-Feedback • Live 2×2 Continuous Algebraic Riccati (CARE)',
+          paramTitle: 'LQR Cost Weights (Q, R)',
+          csvTag: 'case3-type3-lqr',
+          params: [
+            { key: 'qAng', label: 'Angle Weight (Q_θ)', min: 1, max: 200, step: 1, val: 45, unit: '' },
+            { key: 'qRate', label: 'Rate Weight (Q_ω)', min: 0.1, max: 40, step: 0.1, val: 4.0, unit: '' },
+            { key: 'rEff', label: 'Effort Weight (R)', min: 0.1, max: 25, step: 0.1, val: 1.5, unit: '' }
+          ],
+          presets: {
+            nominal:    { qAng: 45, qRate: 4.0, rEff: 1.5, rollSp: 0, wind: 0 },
+            aggressive: { qAng: 180, qRate: 0.4, rEff: 0.25, rollSp: 18, wind: 0 },
+            wind:       { qAng: 120, qRate: 8.0, rEff: 0.6, rollSp: 0, wind: 1.6 },
+            stress:     { qAng: 5, qRate: 0.2, rEff: 22.0, rollSp: 20, wind: 1.5 }
+          },
+          eqHtml: `
+            <h4>Case 3 — Type 3: Linear Quadratic Regulator (LQR)</h4>
+            <div class="eq-formula">J = ∫ (xᵀ Q x + uᵀ R u) dt,   x = [θ − θ_ref, ω]ᵀ
+AᵀP + P A − P B R⁻¹ Bᵀ P + Q = 0   (CARE)
+K = R⁻¹ Bᵀ P = [K₁, K₂],   u = −K₁(θ − θ_ref) − K₂·ω</div>
+            <p>Solves the exact 2×2 Continuous Algebraic Riccati Equation in real time for the current inertia I, guaranteeing optimal trade-off between tracking error and control energy.</p>
+            <div class="eq-cols">
+              <div><strong>Strengths:</strong><ul class="eq-list"><li>Guaranteed stability margins (60° phase, ∞ gain margin).</li><li>Automatically adapts optimal [K₁, K₂] to Inertia Scale.</li></ul></div>
+              <div><strong>Limitations:</strong><ul class="eq-list"><li>Pure state-feedback has steady-state offset under wind unless augmented with an integral state.</li></ul></div>
+            </div>`
+        },
+        smc: {
+          num: 4,
+          title: 'Drone — Control Engineering — Case 4 — Type 4',
+          arch: 'Sliding Mode Control (SMC) • Nonlinear Robust Switching Surface',
+          paramTitle: 'Sliding Mode Parameters',
+          csvTag: 'case4-type4-smc',
+          params: [
+            { key: 'lambda', label: 'Surface Slope (λ)', min: 1.0, max: 16.0, step: 0.2, val: 6.0, unit: ' s⁻¹' },
+            { key: 'ks', label: 'Switching Gain (Ks)', min: 0.2, max: 6.0, step: 0.1, val: 2.6, unit: ' N·m' },
+            { key: 'phi', label: 'Boundary Layer (φ)', min: 0.02, max: 1.5, step: 0.02, val: 0.28, unit: '' }
+          ],
+          presets: {
+            nominal:    { lambda: 6.0, ks: 2.6, phi: 0.28, rollSp: 0, wind: 0 },
+            aggressive: { lambda: 10.0, ks: 4.5, phi: 0.03, rollSp: 12, wind: 0 },
+            wind:       { lambda: 7.5, ks: 3.8, phi: 0.18, rollSp: 0, wind: 2.2 },
+            stress:     { lambda: 14.0, ks: 5.5, phi: 0.02, rollSp: 15, wind: 1.5 }
+          },
+          eqHtml: `
+            <h4>Case 4 — Type 4: Sliding Mode Control (SMC)</h4>
+            <div class="eq-formula">Sliding Surface:  s = (ω_ref − ω) + λ·(θ_ref − θ)
+Control Law:      u = I·λ·(−ω) + c·ω + Ks · sat(s / φ)
+sat(z) = clamp(z, −1, +1)</div>
+            <p>Drives the system state onto the invariant sliding line s = 0 (visible in the Phase Plane tab) in finite time, making it extraordinarily robust to heavy wind and motor faults.</p>
+            <div class="eq-cols">
+              <div><strong>Strengths:</strong><ul class="eq-list"><li>Rejects large matched wind gusts &amp; M1 25% loss faults.</li><li>Insensitive to Inertia Scale mismatch.</li></ul></div>
+              <div><strong>Limitations:</strong><ul class="eq-list"><li>Lowering boundary layer φ → 0 triggers high-frequency control chattering!</li></ul></div>
+            </div>`
+        },
+        mpc: {
+          num: 5,
+          title: 'Drone — Control Engineering — Case 5 — Type 5',
+          arch: 'Model Predictive Control (MPC) • Real-Time Receding-Horizon Constrained QP',
+          paramTitle: 'MPC Horizon & Weights',
+          csvTag: 'case5-type5-mpc',
+          params: [
+            { key: 'np', label: 'Horizon Steps (Np)', min: 5, max: 25, step: 1, val: 14, unit: '' },
+            { key: 'qMpc', label: 'Tracking Weight (Q)', min: 5, max: 250, step: 5, val: 90, unit: '' },
+            { key: 'rMpc', label: 'Effort Weight (R)', min: 0.1, max: 15, step: 0.1, val: 1.2, unit: '' },
+            { key: 'uMax', label: 'Torque Limit (u_max)', min: 0.8, max: 4.5, step: 0.1, val: 3.5, unit: ' N·m' }
+          ],
+          presets: {
+            nominal:    { np: 14, qMpc: 90, rMpc: 1.2, uMax: 3.5, rollSp: 0, wind: 0 },
+            aggressive: { np: 8, qMpc: 220, rMpc: 0.2, uMax: 4.5, rollSp: 18, wind: 0 },
+            wind:       { np: 18, qMpc: 160, rMpc: 0.8, uMax: 4.2, rollSp: 0, wind: 1.8 },
+            stress:     { np: 5, qMpc: 240, rMpc: 0.1, uMax: 1.1, rollSp: 22, wind: 1.2 }
+          },
+          eqHtml: `
+            <h4>Case 5 — Type 5: Receding-Horizon Model Predictive Control (MPC)</h4>
+            <div class="eq-formula">min_U  Σ_{k=1}^{Np} [ Q·(θ_k − θ_ref)² + 0.08Q·ω_k² + R·u_{k-1}² ]
+s.t.   x_{k+1} = A_d·x_k + B_d·u_k,   |u_k| ≤ u_max</div>
+            <p>At each control cycle, solves a constrained finite-horizon quadratic program (via projected gradient descent), applies u₀, and plots the predicted future trajectory on the oscilloscope.</p>
+            <div class="eq-cols">
+              <div><strong>Strengths:</strong><ul class="eq-list"><li>Explicitly respects actuator torque limits |u| ≤ u_max.</li><li>Look-ahead anticipation prevents overshoot.</li></ul></div>
+              <div><strong>Limitations:</strong><ul class="eq-list"><li>Higher compute load; short horizon Np reduces stability margin.</li></ul></div>
+            </div>`
+        }
+      };
+
+      // ---------------- SIMULATION STATE ----------------
+      let activeCase = 'pid';
+      let activeTab = 'scope';
+
+      const ctrlParams = {};
+      Object.keys(CASES).forEach((k) => {
+        ctrlParams[k] = {};
+        CASES[k].params.forEach((p) => { ctrlParams[k][p.key] = p.val; });
+      });
+
+      const env = {
+        rollSp: 0,
+        pitchSp: 0,
+        wind: 0,
+        inertiaScale: 1.0,
+        motorLagMs: 20,
+        noiseDeg: 0.0
+      };
+
+      const sim = {
+        t: 0,
+        roll: 0, rollRate: 0, rollInt: 0, rollFiltRate: 0, rollPrevErr: 0,
+        pitch: 0, pitchRate: 0, pitchInt: 0, pitchFiltRate: 0, pitchPrevErr: 0,
+        uRollCmd: 0, uRollAct: 0,
+        uPitchCmd: 0, uPitchAct: 0,
+        desRollRate: 0,
+        smcSurface: 0,
+        chatterMetric: 0,
+        prevURoll: 0,
+        lqrK: [0, 0],
+        lqrEig: '',
+        mpcPred: [],        // Array of {t, deg} for oscilloscope dashed cyan preview
+        mpcWarmRoll: [],
+        mpcWarmPitch: [],
+        mpcTick: 0,
+        gustTimer: 0,
+        gustTorque: 0,
+        motor1Fault: false,
+        autoDemo: false,
+        autoDemoTimer: 0,
+        paused: false,
+        crashed: false,
+        motors: [HOVER_MOTOR, HOVER_MOTOR, HOVER_MOTOR, HOVER_MOTOR],
+        rotorAngles: [0, 0, 0, 0],
+        stabilityScore: 96,
+        peakOvershoot: 0,
+        rmsEffort: 0,
+        marginText: 'ζ 0.85',
+        isSaturated: false
+      };
+
+      let history = [];
+      let phaseTrail = [];
+      let lastFrame = null;
+      let accum = 0;
+
+      // Interactive Drag-to-Poke state
+      const drag = { active: false, startX: 0, startY: 0, curX: 0, curY: 0 };
+
+      // ---------------- DOM REFERENCES ----------------
+      const dom = {
+        dynamicTitle: document.getElementById('dynamicTitle'),
+        dynamicArch: document.getElementById('dynamicArch'),
+        simClock: document.getElementById('simClock'),
+        controlType: document.getElementById('controlType'),
+        btnPlayPause: document.getElementById('btnPlayPause'),
+        btnStep: document.getElementById('btnStep'),
+        btnGust: document.getElementById('btnGust'),
+        btnFault: document.getElementById('btnFault'),
+        btnAutoDemo: document.getElementById('btnAutoDemo'),
+        btnExport: document.getElementById('btnExport'),
+        btnReset: document.getElementById('btnReset'),
+        btnCrashReset: document.getElementById('btnCrashReset'),
+        droneWrap: document.getElementById('droneWrap'),
+        droneCanvas: document.getElementById('droneCanvas'),
+        crashOverlay: document.getElementById('crashOverlay'),
+        warningPanel: document.getElementById('warningPanel'),
+        warnSvg: document.getElementById('warnSvg'),
+        warnBadge: document.getElementById('warnBadge'),
+        warnTitle: document.getElementById('warnTitle'),
+        warnText: document.getElementById('warnText'),
+        liveMathBox: document.getElementById('liveMathBox'),
+        stabPointer: document.getElementById('stabPointer'),
+        stabMsg: document.getElementById('stabMsg'),
+        kpiScore: document.getElementById('kpiScore'),
+        kpiOvershoot: document.getElementById('kpiOvershoot'),
+        kpiMargin: document.getElementById('kpiMargin'),
+        kpiRms: document.getElementById('kpiRms'),
+        ctrlParamTitle: document.getElementById('ctrlParamTitle'),
+        ctrlSlidersContainer: document.getElementById('ctrlSlidersContainer'),
+        presetContextLabel: document.getElementById('presetContextLabel'),
+        presetChips: document.querySelectorAll('.preset-chip'),
+        tabBtns: document.querySelectorAll('.tab-btn'),
+        tabPanes: document.querySelectorAll('.tab-pane'),
+        scopeCanvas: document.getElementById('scopeCanvas'),
+        phaseCanvas: document.getElementById('phaseCanvas'),
+        mpcLegItem: document.getElementById('mpcLegItem'),
+        smcLegItem: document.getElementById('smcLegItem'),
+        eqPane: document.getElementById('eqPane'),
+        totLift: document.getElementById('totLift'),
+        actStatus: document.getElementById('actStatus'),
+        envSliders: {
+          rollSp: document.getElementById('slRollSp'),
+          pitchSp: document.getElementById('slPitchSp'),
+          wind: document.getElementById('slWind'),
+          inertiaScale: document.getElementById('slInertia'),
+          motorLagMs: document.getElementById('slLag'),
+          noiseDeg: document.getElementById('slNoise')
+        },
+        envVals: {
+          rollSp: document.getElementById('valRollSp'),
+          pitchSp: document.getElementById('valPitchSp'),
+          wind: document.getElementById('valWind'),
+          inertiaScale: document.getElementById('valInertia'),
+          motorLagMs: document.getElementById('valLag'),
+          noiseDeg: document.getElementById('valNoise')
+        }
+      };
+
+      const dCtx = dom.droneCanvas.getContext('2d');
+      const sCtx = dom.scopeCanvas.getContext('2d');
+      const pCtx = dom.phaseCanvas.getContext('2d');
+
+      // ---------------- UTILITIES ----------------
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const deg2rad = (d) => (d * Math.PI) / 180;
+      const rad2deg = (r) => (r * 180) / Math.PI;
+      const gaussNoise = () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.8;
+
+      // ---------------- EXACT 2x2 CARE SOLVER FOR LQR ----------------
+      // Plant: x = [theta, omega]^T, A = [[0, 1], [0, -c/I]], B = [[0], [1/I]]
+      // Solves A^T P + P A - P B R^-1 B^T P + Q = 0 analytically!
+      function solveLQR(I, c, q1, q2, R) {
+        const b = 1.0 / I;
+        const a22 = -c / I;
+        // From (1,1) entry: - (b^2 / R) * p12^2 + q1 = 0 => p12 = sqrt(q1 * R) / b
+        const p12 = Math.sqrt(Math.max(1e-6, q1 * R)) / b;
+        // From (2,2) entry: 2*p12 + 2*a22*p22 - (b^2 / R) * p22^2 + q2 = 0
+        // => (b^2 / R) * p22^2 - 2*a22*p22 - (2*p12 + q2) = 0
+        const qa = (b * b) / R;
+        const qb = -2 * a22;
+        const qc = -(2 * p12 + q2);
+        const disc = Math.max(0, qb * qb - 4 * qa * qc);
+        const p22 = (-qb + Math.sqrt(disc)) / (2 * qa);
+
+        const k1 = (b / R) * p12;
+        const k2 = (b / R) * p22;
+
+        // Closed-loop A_cl = [[0, 1], [-k1/I, -(c + k2)/I]]
+        const tr = -(c + k2) / I;
+        const det = k1 / I;
+        const eigDisc = tr * tr - 4 * det;
+        let eigStr = '';
+        if (eigDisc >= 0) {
+          const r1 = (tr + Math.sqrt(eigDisc)) / 2;
+          const r2 = (tr - Math.sqrt(eigDisc)) / 2;
+          eigStr = `${r1.toFixed(1)}, ${r2.toFixed(1)}`;
+        } else {
+          const re = tr / 2;
+          const im = Math.sqrt(-eigDisc) / 2;
+          eigStr = `${re.toFixed(1)} ± ${im.toFixed(1)}j`;
+        }
+        return { k1, k2, eigStr };
+      }
+
+      // ---------------- REAL-TIME RECEDING-HORIZON MPC SOLVER ----------------
+      // Discrete prediction over Np steps (dt_mpc = 0.04s) with projected gradient descent
+      function solveMPC(theta0, omega0, refRad, I, c, Np, Q, R, uMax, warmStart) {
+        const dtM = 0.04;
+        const a11 = 1, a12 = dtM;
+        const a21 = 0, a22 = Math.max(0.2, 1 - (c / I) * dtM);
+        const b1 = 0.5 * (dtM * dtM) / I;
+        const b2 = dtM / I;
+
+        const U = new Float64Array(Np);
+        for (let k = 0; k < Np; k++) {
+          U[k] = warmStart && k + 1 < warmStart.length ? clamp(warmStart[k + 1], -uMax, uMax) : 0;
+        }
+
+        const qW = Q * 0.08;
+        const th = new Float64Array(Np + 1);
+        const om = new Float64Array(Np + 1);
+        const l1 = new Float64Array(Np + 1);
+        const l2 = new Float64Array(Np + 1);
+
+        // Adaptive step size for fast convergence
+        const lr = 0.16 / (R + Q * 0.015 * Np + 0.5);
+
+        for (let iter = 0; iter < 16; iter++) {
+          th[0] = theta0;
+          om[0] = omega0;
+          for (let k = 0; k < Np; k++) {
+            th[k + 1] = a11 * th[k] + a12 * om[k] + b1 * U[k];
+            om[k + 1] = a21 * th[k] + a22 * om[k] + b2 * U[k];
+          }
+          // Backward adjoint pass
+          l1[Np] = 2 * Q * 1.4 * (th[Np] - refRad);
+          l2[Np] = 2 * qW * 1.4 * om[Np];
+          for (let k = Np - 1; k >= 0; k--) {
+            const grad = 2 * R * U[k] + b1 * l1[k + 1] + b2 * l2[k + 1];
+            U[k] = clamp(U[k] - lr * grad, -uMax, uMax);
+            l1[k] = 2 * Q * (th[k] - refRad) + a11 * l1[k + 1];
+            l2[k] = 2 * qW * om[k] + a12 * l1[k + 1] + a22 * l2[k + 1];
+          }
+        }
+
+        // Final rollout for oscilloscope preview
+        th[0] = theta0;
+        om[0] = omega0;
+        const pred = [];
+        for (let k = 0; k < Np; k++) {
+          th[k + 1] = a11 * th[k] + a12 * om[k] + b1 * U[k];
+          om[k + 1] = a21 * th[k] + a22 * om[k] + b2 * U[k];
+          pred.push({ dt: (k + 1) * dtM, deg: rad2deg(th[k + 1]) });
+        }
+
+        return { u0: U[0], U: Array.from(U), pred };
+      }
+
+      // ---------------- CONTROLLER DISPATCH ----------------
+      function computeControlAxis(axis, angle, rate, refRad, dt) {
+        const I = I_BASE * env.inertiaScale;
+        const p = ctrlParams[activeCase];
+        const measAngle = angle + deg2rad(env.noiseDeg * gaussNoise());
+        const measRate = rate + deg2rad(env.noiseDeg * 2.5 * gaussNoise());
+        const err = refRad - measAngle;
+
+        let uCmd = 0;
+        let uLimit = MAX_TORQUE_BASE;
+
+        if (activeCase === 'pid') {
+          const filtKey = axis === 'roll' ? 'rollFiltRate' : 'pitchFiltRate';
+          const intKey = axis === 'roll' ? 'rollInt' : 'pitchInt';
+          const alpha = clamp(p.nd * dt, 0, 1);
+          sim[filtKey] += alpha * (measRate - sim[filtKey]);
+
+          sim[intKey] = clamp(sim[intKey] + err * dt, -p.aw / Math.max(0.1, p.ki), p.aw / Math.max(0.1, p.ki));
+          if (p.ki === 0) sim[intKey] = 0;
+
+          uCmd = p.kp * err + p.ki * sim[intKey] - p.kd * sim[filtKey];
+        } else if (activeCase === 'cascaded') {
+          const intKey = axis === 'roll' ? 'rollInt' : 'pitchInt';
+          const prevKey = axis === 'roll' ? 'rollPrevErr' : 'pitchPrevErr';
+          const desRate = clamp(p.kpAng * err, -6.0, 6.0);
+          if (axis === 'roll') sim.desRollRate = desRate;
+
+          const rateErr = desRate - measRate;
+          const rateDeriv = (rateErr - sim[prevKey]) / dt;
+          sim[prevKey] = rateErr;
+
+          sim[intKey] = clamp(sim[intKey] + rateErr * dt, -1.8, 1.8);
+          if (p.kiRate === 0) sim[intKey] = 0;
+
+          uCmd = p.kpRate * rateErr + p.kiRate * sim[intKey] + p.kdRate * rateDeriv;
+        } else if (activeCase === 'lqr') {
+          const res = solveLQR(I, C_DAMP, p.qAng, p.qRate, p.rEff);
+          if (axis === 'roll') {
+            sim.lqrK = [res.k1, res.k2];
+            sim.lqrEig = res.eigStr;
+          }
+          uCmd = res.k1 * err - res.k2 * measRate;
+        } else if (activeCase === 'smc') {
+          // Sliding surface s = (0 - omega) + lambda * (ref - theta)
+          const s = -measRate + p.lambda * err;
+          if (axis === 'roll') sim.smcSurface = s;
+          const satS = clamp(s / Math.max(0.01, p.phi), -1, 1);
+          const uEq = I * p.lambda * (-measRate) + C_DAMP * measRate;
+          uCmd = uEq + p.ks * satS;
+        } else if (activeCase === 'mpc') {
+          uLimit = p.uMax;
+          // Run MPC optimizer every 4 sub-steps (20 ms = 50 Hz) for crisp performance
+          if (sim.mpcTick % 4 === 0) {
+            const warm = axis === 'roll' ? sim.mpcWarmRoll : sim.mpcWarmPitch;
+            const res = solveMPC(measAngle, measRate, refRad, I, C_DAMP, p.np, p.qMpc, p.rMpc, p.uMax, warm);
+            if (axis === 'roll') {
+              sim.mpcWarmRoll = res.U;
+              sim.mpcPred = res.pred;
+              sim.uRollCmd = res.u0;
+            } else {
+              sim.mpcWarmPitch = res.U;
+              sim.uPitchCmd = res.u0;
+            }
+          }
+          uCmd = axis === 'roll' ? sim.uRollCmd : sim.uPitchCmd;
+        }
+
+        const clamped = clamp(uCmd, -uLimit, uLimit);
+        const saturated = Math.abs(uCmd) > uLimit * 0.98;
+        return { u: clamped, saturated };
+      }
+
+      // ---------------- RK4 PHYSICS STEP (dt = 0.005s) ----------------
+      function stepPhysics(dt) {
+        if (sim.paused || sim.crashed) return;
+
+        const I = I_BASE * env.inertiaScale;
+        const rollRef = deg2rad(env.rollSp);
+        const pitchRef = deg2rad(env.pitchSp);
+
+        // Auto-Demo Mode: gently cycles setpoints & gusts
+        if (sim.autoDemo) {
+          sim.autoDemoTimer += dt;
+          if (sim.autoDemoTimer > 3.5) {
+            sim.autoDemoTimer = 0;
+            const seq = [15, -15, 0, 18, -10];
+            env.rollSp = seq[Math.floor((sim.t / 3.5) % seq.length)];
+            syncEnvSliders();
+          }
+        }
+
+        // Compute Control Commands
+        const cRoll = computeControlAxis('roll', sim.roll, sim.rollRate, rollRef, dt);
+        const cPitch = computeControlAxis('pitch', sim.pitch, sim.pitchRate, pitchRef, dt);
+        sim.mpcTick++;
+
+        sim.uRollCmd = cRoll.u;
+        sim.uPitchCmd = cPitch.u;
+        sim.isSaturated = cRoll.saturated || cPitch.saturated;
+
+        // Track chattering metric (high-freq torque reversal rate)
+        const du = Math.abs(sim.uRollCmd - sim.prevURoll);
+        sim.chatterMetric = sim.chatterMetric * 0.96 + du * 0.04;
+        sim.prevURoll = sim.uRollCmd;
+
+        // First-order motor lag
+        const tau = Math.max(0.001, env.motorLagMs / 1000);
+        if (env.motorLagMs <= 1) {
+          sim.uRollAct = sim.uRollCmd;
+          sim.uPitchAct = sim.uPitchCmd;
+        } else {
+          sim.uRollAct += ((sim.uRollCmd - sim.uRollAct) / tau) * dt;
+          sim.uPitchAct += ((sim.uPitchCmd - sim.uPitchAct) / tau) * dt;
+        }
+
+        // Transient Wind Gust
+        let activeGust = 0;
+        if (sim.gustTimer > 0) {
+          sim.gustTimer = Math.max(0, sim.gustTimer - dt);
+          activeGust = sim.gustTorque;
+        }
+
+        // Motor-1 25% Loss Fault introduces asymmetric roll/pitch torque disturbance
+        const faultRollT = sim.motor1Fault ? -0.85 : 0;
+        const faultPitchT = sim.motor1Fault ? -0.65 : 0;
+
+        const distRoll = env.wind + activeGust + faultRollT;
+        const distPitch = activeGust * 0.35 + faultPitchT;
+
+        // RK4 integration for Roll & Pitch
+        function rk4Step(ang, rate, uAct, dist) {
+          const f = (r) => (uAct + dist - C_DAMP * r) / I;
+          const k1a = rate, k1r = f(rate);
+          const k2a = rate + 0.5 * dt * k1r, k2r = f(rate + 0.5 * dt * k1r);
+          const k3a = rate + 0.5 * dt * k2r, k3r = f(rate + 0.5 * dt * k2r);
+          const k4a = rate + dt * k3r, k4r = f(rate + dt * k3r);
+          return [
+            ang + (dt / 6) * (k1a + 2 * k2a + 2 * k3a + k4a),
+            rate + (dt / 6) * (k1r + 2 * k2r + 2 * k3r + k4r)
+          ];
+        }
+
+        [sim.roll, sim.rollRate] = rk4Step(sim.roll, sim.rollRate, sim.uRollAct, distRoll);
+        [sim.pitch, sim.pitchRate] = rk4Step(sim.pitch, sim.pitchRate, sim.uPitchAct, distPitch);
+
+        // X-Frame Motor Mixing: M1 FL (CW), M2 FR (CCW), M3 RR (CW), M4 RL (CCW)
+        const rMix = sim.uRollAct / (4 * ARM_LEN);
+        const pMix = sim.uPitchAct / (4 * ARM_LEN);
+        let m1 = clamp(HOVER_MOTOR + rMix + pMix, 0.4, 9.2);
+        const m2 = clamp(HOVER_MOTOR - rMix + pMix, 0.4, 9.2);
+        const m3 = clamp(HOVER_MOTOR - rMix - pMix, 0.4, 9.2);
+        const m4 = clamp(HOVER_MOTOR + rMix - pMix, 0.4, 9.2);
+        if (sim.motor1Fault) m1 *= 0.75;
+        sim.motors = [m1, m2, m3, m4];
+
+        // Crash / Flip Safety Guard
+        if (Math.abs(sim.roll) >= MAX_ANGLE_RAD || Math.abs(sim.pitch) >= MAX_ANGLE_RAD || !isFinite(sim.roll)) {
+          sim.roll = clamp(isFinite(sim.roll) ? sim.roll : MAX_ANGLE_RAD, -MAX_ANGLE_RAD, MAX_ANGLE_RAD);
+          sim.pitch = clamp(isFinite(sim.pitch) ? sim.pitch : 0, -MAX_ANGLE_RAD, MAX_ANGLE_RAD);
+          sim.crashed = true;
+          dom.crashOverlay.classList.add('visible');
+        }
+
+        // Stability Metrics & KPIs
+        const errDeg = Math.abs(env.rollSp - rad2deg(sim.roll));
+        const pErrDeg = Math.abs(env.pitchSp - rad2deg(sim.pitch));
+        const maxErr = Math.max(errDeg, pErrDeg);
+        const rateDeg = Math.abs(rad2deg(sim.rollRate));
+
+        sim.rmsEffort = Math.sqrt(sim.rmsEffort * sim.rmsEffort * 0.985 + sim.uRollAct * sim.uRollAct * 0.015);
+        if (maxErr > sim.peakOvershoot) sim.peakOvershoot = maxErr;
+        else sim.peakOvershoot *= 0.9992;
+
+        let score = 98;
+        if (sim.crashed) score = 2;
+        else {
+          score -= Math.min(48, maxErr * 1.6);
+          score -= Math.min(28, rateDeg * 0.16);
+          if (sim.isSaturated) score -= 14;
+          if (sim.chatterMetric > 0.45) score -= 18;
+          if (sim.motor1Fault) score -= 8;
+        }
+        sim.stabilityScore = clamp(Math.round(score), 0, 100);
+
+        // Controller-specific margin readout
+        if (activeCase === 'pid') {
+          const kp = ctrlParams.pid.kp, kd = ctrlParams.pid.kd;
+          const zeta = kp > 0 ? (C_DAMP + kd) / (2 * Math.sqrt(I * kp)) : 0;
+          sim.marginText = `ζ ${zeta.toFixed(2)}`;
+        } else if (activeCase === 'cascaded') {
+          sim.marginText = `ω* ${rad2deg(sim.desRollRate).toFixed(0)}°/s`;
+        } else if (activeCase === 'lqr') {
+          sim.marginText = `K1 ${sim.lqrK[0].toFixed(1)}`;
+        } else if (activeCase === 'smc') {
+          sim.marginText = `|s| ${Math.abs(sim.smcSurface).toFixed(2)}`;
+        } else if (activeCase === 'mpc') {
+          sim.marginText = `Np ${ctrlParams.mpc.np}`;
+        }
+
+        sim.t += dt;
+
+        // Record at 50 Hz (every 4th sub-step) for clean scope & CSV
+        if (sim.mpcTick % 4 === 0) {
+          history.push({
+            t: sim.t,
+            sp: env.rollSp,
+            roll: rad2deg(sim.roll),
+            pitch: rad2deg(sim.pitch),
+            rate: rad2deg(sim.rollRate),
+            u: sim.uRollAct,
+            m: [...sim.motors],
+            score: sim.stabilityScore
+          });
+          if (history.length > 600) history.shift();
+
+          phaseTrail.push({ e: env.rollSp - rad2deg(sim.roll), w: rad2deg(sim.rollRate) });
+          if (phaseTrail.length > 260) phaseTrail.shift();
+        }
+      }
+
+      // ---------------- RENDER 2.5D INTERACTIVE DRONE STAGE ----------------
+      function drawDroneStage(frameDt) {
+        const w = dom.droneCanvas.clientWidth;
+        const h = dom.droneCanvas.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        dCtx.clearRect(0, 0, w, h);
+
+        // Subtle engineering grid
+        dCtx.strokeStyle = 'rgba(125, 224, 212, 0.05)';
+        dCtx.lineWidth = 1;
+        for (let x = 24; x < w; x += 32) { dCtx.beginPath(); dCtx.moveTo(x, 0); dCtx.lineTo(x, h); dCtx.stroke(); }
+        for (let y = 24; y < h; y += 32) { dCtx.beginPath(); dCtx.moveTo(0, y); dCtx.lineTo(w, y); dCtx.stroke(); }
+
+        // Animated Wind Streaks when wind torque != 0
+        const totalWind = env.wind + (sim.gustTimer > 0 ? sim.gustTorque : 0);
+        if (Math.abs(totalWind) > 0.08) {
+          const dir = Math.sign(totalWind);
+          const mag = Math.min(1, Math.abs(totalWind) / 2.5);
+          dCtx.strokeStyle = `rgba(245, 158, 11, ${0.25 + mag * 0.5})`;
+          dCtx.lineWidth = 1.6;
+          for (let i = 0; i < 6; i++) {
+            const y = 40 + (i * (h - 80)) / 5;
+            const offset = ((sim.t * 220 * dir + i * 97) % w + w) % w;
+            dCtx.beginPath();
+            dCtx.moveTo(offset, y);
+            dCtx.lineTo(offset + dir * (28 + mag * 36), y);
+            dCtx.stroke();
+          }
+        }
+
+        // 2.5D Projection Helper
+        const cx = w / 2;
+        const cy = h / 2 + Math.sin(sim.t * 2.6) * 3.5; // Subtle hover bobbing
+        const scale = Math.min(w, h) * 0.34;
+        const cosR = Math.cos(sim.roll), sinR = Math.sin(sim.roll);
+        const cosP = Math.cos(sim.pitch), sinP = Math.sin(sim.pitch);
+
+        function project(x, y, z) {
+          // Rotate by Pitch (X-axis) then Roll (Y-axis)
+          const y1 = y * cosP - z * sinP;
+          const z1 = y * sinP + z * cosP;
+          const x2 = x * cosR + z1 * sinR;
+          const z2 = -x * sinR + z1 * cosR;
+          const persp = 4.2 / (4.2 - z2 * 0.65);
+          return { sx: cx + x2 * scale * persp, sy: cy + y1 * scale * 0.72 * persp, z: z2, persp };
+        }
+
+        // Motor geometry in body frame: M1 FL (CW), M2 FR (CCW), M3 RR (CW), M4 RL (CCW)
+        const armPos = [
+          { id: 0, lbl: 'M1', x: -0.78, y: -0.78, spin: 1 },
+          { id: 1, lbl: 'M2', x:  0.78, y: -0.78, spin: -1 },
+          { id: 2, lbl: 'M3', x:  0.78, y:  0.78, spin: 1 },
+          { id: 3, lbl: 'M4', x: -0.78, y:  0.78, spin: -1 }
+        ];
+
+        const centerP = project(0, 0, 0);
+        const projMotors = armPos.map((m) => ({ ...m, p: project(m.x, m.y, 0) }));
+
+        // Draw X-Frame Arms
+        dCtx.lineCap = 'round';
+        projMotors.forEach((m) => {
+          dCtx.strokeStyle = '#334155';
+          dCtx.lineWidth = 8;
+          dCtx.beginPath();
+          dCtx.moveTo(centerP.sx, centerP.sy);
+          dCtx.lineTo(m.p.sx, m.p.sy);
+          dCtx.stroke();
+
+          dCtx.strokeStyle = (m.id === 0 && sim.motor1Fault) ? '#EF4444' : '#0D9488';
+          dCtx.lineWidth = 2.2;
+          dCtx.beginPath();
+          dCtx.moveTo(centerP.sx, centerP.sy);
+          dCtx.lineTo(m.p.sx, m.p.sy);
+          dCtx.stroke();
+        });
+
+        // Front Heading Chevron
+        const noseP = project(0, -0.52, 0);
+        dCtx.fillStyle = '#7DE0D4';
+        dCtx.beginPath();
+        dCtx.arc(noseP.sx, noseP.sy, 4, 0, Math.PI * 2);
+        dCtx.fill();
+
+        // Draw Rotors, Blur Discs, Vertical Thrust Arrows & Horizontal Spin Arrows
+        projMotors.forEach((m) => {
+          const thrust = sim.motors[m.id];
+          const delta = thrust - HOVER_MOTOR;
+          const isFault = m.id === 0 && sim.motor1Fault;
+          const isSat = thrust >= 8.8;
+          const r = 26 * m.p.persp;
+
+          if (!sim.paused && !sim.crashed) {
+            sim.rotorAngles[m.id] = (sim.rotorAngles[m.id] + m.spin * (6 + thrust * 3.5) * frameDt) % (Math.PI * 2);
+          }
+
+          // Translucent Rotor Blur Disc
+          const discColor = isFault ? 'rgba(239, 68, 68, 0.25)' : isSat ? 'rgba(245, 158, 11, 0.28)' : 'rgba(20, 184, 166, 0.2)';
+          const ringColor = isFault ? '#EF4444' : isSat ? '#F59E0B' : '#14B8A6';
+
+          dCtx.save();
+          dCtx.translate(m.p.sx, m.p.sy);
+          dCtx.scale(1, 0.72);
+          dCtx.fillStyle = discColor;
+          dCtx.strokeStyle = ringColor;
+          dCtx.lineWidth = 2;
+          dCtx.beginPath();
+          dCtx.arc(0, 0, r, 0, Math.PI * 2);
+          dCtx.fill();
+          dCtx.stroke();
+
+          // Spinning Blades
+          dCtx.rotate(sim.rotorAngles[m.id]);
+          dCtx.strokeStyle = isFault ? '#FCA5A5' : '#7DE0D4';
+          dCtx.lineWidth = 2.6;
+          dCtx.beginPath();
+          dCtx.moveTo(-r * 0.85, 0);
+          dCtx.lineTo(r * 0.85, 0);
+          dCtx.stroke();
+          dCtx.restore();
+
+          // Motor Label
+          dCtx.fillStyle = '#F8FAFC';
+          dCtx.font = '700 10px monospace';
+          dCtx.textAlign = 'center';
+          dCtx.fillText(m.lbl, m.p.sx, m.p.sy + 3);
+
+          // Vertical Up/Down Thrust Arrow beside rotor (wireframe style)
+          const side = m.x < 0 ? -r - 14 : r + 14;
+          const ax = m.p.sx + side;
+          const ay = m.p.sy;
+          const arrowLen = clamp(12 + Math.abs(delta) * 7, 10, 34);
+          const upColor = delta >= -0.1 ? (isFault ? '#EF4444' : '#7DE0D4') : '#334155';
+          const dnColor = delta < -0.1 ? '#F59E0B' : '#334155';
+
+          // Up arrow
+          dCtx.strokeStyle = upColor;
+          dCtx.fillStyle = upColor;
+          dCtx.lineWidth = 2.2;
+          dCtx.beginPath();
+          dCtx.moveTo(ax, ay + 6);
+          dCtx.lineTo(ax, ay - arrowLen);
+          dCtx.stroke();
+          dCtx.beginPath();
+          dCtx.moveTo(ax, ay - arrowLen - 5);
+          dCtx.lineTo(ax - 4, ay - arrowLen + 2);
+          dCtx.lineTo(ax + 4, ay - arrowLen + 2);
+          dCtx.closePath();
+          dCtx.fill();
+
+          // Down arrow
+          dCtx.strokeStyle = dnColor;
+          dCtx.fillStyle = dnColor;
+          dCtx.beginPath();
+          dCtx.moveTo(ax + (m.x < 0 ? -9 : 9), ay - 6);
+          dCtx.lineTo(ax + (m.x < 0 ? -9 : 9), ay + 12);
+          dCtx.stroke();
+
+          // Horizontal Spin Direction Arrow above/below rotor
+          const hy = m.y < 0 ? m.p.sy - r * 0.82 - 12 : m.p.sy + r * 0.82 + 12;
+          const dir = m.spin;
+          dCtx.strokeStyle = '#7DE0D4';
+          dCtx.fillStyle = '#7DE0D4';
+          dCtx.lineWidth = 1.8;
+          dCtx.beginPath();
+          dCtx.moveTo(m.p.sx - 12 * dir, hy);
+          dCtx.lineTo(m.p.sx + 12 * dir, hy);
+          dCtx.stroke();
+          dCtx.beginPath();
+          dCtx.moveTo(m.p.sx + 15 * dir, hy);
+          dCtx.lineTo(m.p.sx + 9 * dir, hy - 3.5);
+          dCtx.lineTo(m.p.sx + 9 * dir, hy + 3.5);
+          dCtx.closePath();
+          dCtx.fill();
+        });
+
+        // Central Hub + Live Artificial Horizon / Spirit-Level
+        dCtx.save();
+        dCtx.translate(centerP.sx, centerP.sy);
+        dCtx.fillStyle = '#0F172A';
+        dCtx.strokeStyle = '#7DE0D4';
+        dCtx.lineWidth = 2.5;
+        dCtx.beginPath();
+        dCtx.arc(0, 0, 26, 0, Math.PI * 2);
+        dCtx.fill();
+        dCtx.stroke();
+
+        // Horizon line rotated by roll
+        dCtx.save();
+        dCtx.beginPath();
+        dCtx.arc(0, 0, 22, 0, Math.PI * 2);
+        dCtx.clip();
+        dCtx.rotate(sim.roll);
+        const pitchPx = clamp(rad2deg(sim.pitch) * 0.5, -16, 16);
+        dCtx.fillStyle = 'rgba(13, 148, 136, 0.25)';
+        dCtx.fillRect(-30, pitchPx, 60, 40);
+        dCtx.strokeStyle = '#7DE0D4';
+        dCtx.lineWidth = 1.6;
+        dCtx.beginPath();
+        dCtx.moveTo(-24, pitchPx);
+        dCtx.lineTo(24, pitchPx);
+        dCtx.stroke();
+        dCtx.restore();
+
+        // Degree readout inside hub
+        dCtx.fillStyle = '#F8FAFC';
+        dCtx.font = '700 9.5px monospace';
+        dCtx.textAlign = 'center';
+        dCtx.fillText(`${rad2deg(sim.roll).toFixed(1)}°`, 0, 3);
+        dCtx.restore();
+
+        // Drag-to-Poke Vector Indicator
+        if (drag.active) {
+          dCtx.strokeStyle = '#F59E0B';
+          dCtx.lineWidth = 2;
+          dCtx.setLineDash([4, 4]);
+          dCtx.beginPath();
+          dCtx.moveTo(drag.startX, drag.startY);
+          dCtx.lineTo(drag.curX, drag.curY);
+          dCtx.stroke();
+          dCtx.setLineDash([]);
+        }
+
+        // Top-Left Telemetry Overlay
+        dCtx.fillStyle = 'rgba(7, 16, 30, 0.82)';
+        dCtx.fillRect(10, 10, 152, 56);
+        dCtx.strokeStyle = 'rgba(125, 224, 212, 0.25)';
+        dCtx.strokeRect(10, 10, 152, 56);
+        dCtx.fillStyle = '#94A3B8';
+        dCtx.font = '11px monospace';
+        dCtx.textAlign = 'left';
+        dCtx.fillText(`ROLL  φ: ${rad2deg(sim.roll) >= 0 ? '+' : ''}${rad2deg(sim.roll).toFixed(1)}°`, 18, 28);
+        dCtx.fillText(`PITCH θ: ${rad2deg(sim.pitch) >= 0 ? '+' : ''}${rad2deg(sim.pitch).toFixed(1)}°`, 18, 44);
+        dCtx.fillText(`TORQ  u: ${sim.uRollAct >= 0 ? '+' : ''}${sim.uRollAct.toFixed(2)} N·m`, 18, 60);
+      }
+
+      // ---------------- RENDER OSCILLOSCOPE (TAB 1) ----------------
+      function drawScope() {
+        const w = dom.scopeCanvas.clientWidth;
+        const h = dom.scopeCanvas.clientHeight;
+        if (w <= 0 || h <= 0) return;
+        sCtx.clearRect(0, 0, w, h);
+
+        const padL = 36, padR = 12, padT = 12, padB = 20;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const midY = padT + ph / 2;
+        const yMax = 35;
+
+        sCtx.strokeStyle = 'rgba(125, 224, 212, 0.08)';
+        sCtx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + (ph * i) / 4;
+          sCtx.beginPath(); sCtx.moveTo(padL, y); sCtx.lineTo(w - padR, y); sCtx.stroke();
+        }
+        sCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        sCtx.beginPath(); sCtx.moveTo(padL, midY); sCtx.lineTo(w - padR, midY); sCtx.stroke();
+
+        sCtx.fillStyle = '#94A3B8';
+        sCtx.font = '10px monospace';
+        sCtx.textAlign = 'right';
+        sCtx.fillText('+35°', padL - 4, padT + 4);
+        sCtx.fillText('0°', padL - 4, midY + 3);
+        sCtx.fillText('-35°', padL - 4, h - padB + 3);
+
+        if (history.length < 2) return;
+        const tNow = history[history.length - 1].t;
+        const horizonPad = activeCase === 'mpc' ? 1.2 : 0;
+        const tStart = Math.max(0, tNow - (SCOPE_WINDOW - horizonPad));
+        const mapX = (t) => padL + ((t - tStart) / SCOPE_WINDOW) * pw;
+        const mapY = (v) => midY - (clamp(v, -yMax, yMax) / yMax) * (ph / 2);
+
+        function plot(fn, color, lw, dashed = false) {
+          sCtx.save();
+          sCtx.strokeStyle = color;
+          sCtx.lineWidth = lw;
+          if (dashed) sCtx.setLineDash([5, 4]);
+          sCtx.beginPath();
+          let first = true;
+          for (let i = 0; i < history.length; i++) {
+            if (history[i].t < tStart) continue;
+            const x = mapX(history[i].t), y = mapY(fn(history[i]));
+            if (first) { sCtx.moveTo(x, y); first = false; } else sCtx.lineTo(x, y);
+          }
+          sCtx.stroke();
+          sCtx.restore();
+        }
+
+        plot((d) => d.sp, 'rgba(248, 250, 252, 0.7)', 1.4, true);
+        plot((d) => d.u * 6.5, 'rgba(245, 158, 11, 0.75)', 1.5, false);
+        plot((d) => d.pitch, '#7DE0D4', 1.7, false);
+        plot((d) => d.roll, '#14B8A6', 2.4, false);
+
+        // MPC Receding-Horizon Predicted Trajectory Preview (Dashed Cyan)
+        if (activeCase === 'mpc' && sim.mpcPred.length > 0) {
+          sCtx.save();
+          sCtx.strokeStyle = '#38BDF8';
+          sCtx.lineWidth = 2.2;
+          sCtx.setLineDash([4, 3]);
+          sCtx.beginPath();
+          sCtx.moveTo(mapX(tNow), mapY(rad2deg(sim.roll)));
+          for (let i = 0; i < sim.mpcPred.length; i++) {
+            sCtx.lineTo(mapX(tNow + sim.mpcPred[i].dt), mapY(sim.mpcPred[i].deg));
+          }
+          sCtx.stroke();
+          sCtx.restore();
+        }
+      }
+
+      // ---------------- RENDER PHASE PLANE (TAB 2) ----------------
+      function drawPhasePlane() {
+        const w = dom.phaseCanvas.clientWidth;
+        const h = dom.phaseCanvas.clientHeight;
+        if (w <= 0 || h <= 0) return;
+        pCtx.clearRect(0, 0, w, h);
+
+        const cx = w / 2, cy = h / 2;
+        const eMax = 35, wMax = 180;
+        const mapX = (e) => cx + (clamp(e, -eMax, eMax) / eMax) * (w * 0.44);
+        const mapY = (om) => cy - (clamp(om, -wMax, wMax) / wMax) * (h * 0.42);
+
+        // Axes
+        pCtx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+        pCtx.lineWidth = 1;
+        pCtx.beginPath(); pCtx.moveTo(14, cy); pCtx.lineTo(w - 14, cy); pCtx.stroke();
+        pCtx.beginPath(); pCtx.moveTo(cx, 14); pCtx.lineTo(cx, h - 14); pCtx.stroke();
+
+        pCtx.fillStyle = '#94A3B8';
+        pCtx.font = '10px monospace';
+        pCtx.textAlign = 'right';
+        pCtx.fillText('Error e (°) →', w - 12, cy - 6);
+        pCtx.textAlign = 'left';
+        pCtx.fillText('↑ Rate ω (°/s)', cx + 6, 20);
+
+        // SMC Sliding Surface Line: s = -w + lambda * e = 0 => w = lambda * e
+        if (activeCase === 'smc') {
+          const lam = ctrlParams.smc.lambda;
+          pCtx.save();
+          pCtx.strokeStyle = '#F59E0B';
+          pCtx.lineWidth = 1.8;
+          pCtx.setLineDash([6, 4]);
+          pCtx.beginPath();
+          pCtx.moveTo(mapX(-eMax), mapY(-eMax * lam));
+          pCtx.lineTo(mapX(eMax), mapY(eMax * lam));
+          pCtx.stroke();
+          pCtx.restore();
+        }
+
+        // Trajectory Spiral
+        if (phaseTrail.length > 1) {
+          pCtx.strokeStyle = '#14B8A6';
+          pCtx.lineWidth = 2.1;
+          pCtx.beginPath();
+          for (let i = 0; i < phaseTrail.length; i++) {
+            const x = mapX(phaseTrail[i].e), y = mapY(phaseTrail[i].w);
+            if (i === 0) pCtx.moveTo(x, y); else pCtx.lineTo(x, y);
+          }
+          pCtx.stroke();
+
+          const last = phaseTrail[phaseTrail.length - 1];
+          pCtx.fillStyle = '#7DE0D4';
+          pCtx.beginPath();
+          pCtx.arc(mapX(last.e), mapY(last.w), 4.5, 0, Math.PI * 2);
+          pCtx.fill();
+        }
+      }
+
+      // ---------------- UPDATE UI DIAGNOSTICS & MOTOR MIXER ----------------
+      function updateUI() {
+        dom.simClock.textContent = `t = ${sim.t.toFixed(2)} s`;
+        dom.stabPointer.style.left = `${clamp(sim.stabilityScore, 3, 97)}%`;
+        dom.kpiScore.textContent = `${sim.stabilityScore}%`;
+        dom.kpiOvershoot.textContent = `${sim.peakOvershoot.toFixed(1)}°`;
+        dom.kpiMargin.textContent = sim.marginText;
+        dom.kpiRms.textContent = `${sim.rmsEffort.toFixed(2)} N·m`;
+
+        // Determine Engineering Diagnostic State
+        let pClass = 'state-stable', bClass = 'badge-stable', badge = 'STABLE LOCK';
+        let title = 'Nominal Attitude Tracking', msg = 'Closed-loop dynamics are well-damped with healthy actuator headroom.';
+        let color = '#7DE0D4', fill = 'rgba(13, 148, 136, 0.18)';
+
+        if (sim.crashed) {
+          pClass = 'state-danger'; bClass = 'badge-danger'; badge = 'UNSTABLE DIVERGENCE';
+          title = 'Flip / Crash Limit Exceeded';
+          msg = 'Attitude angle exceeded ±85°. Reduce aggressive gains or click Reset to Default.';
+          color = '#EF4444'; fill = 'rgba(239, 68, 68, 0.22)';
+        } else if (sim.chatterMetric > 0.45 && activeCase === 'smc') {
+          pClass = 'state-warn'; bClass = 'badge-warn'; badge = 'SMC CHATTERING';
+          title = 'High-Frequency Control Chattering';
+          msg = 'Boundary layer φ is very narrow, causing rapid actuator switching across s = 0. Increase φ slightly to smooth torque.';
+          color = '#F59E0B'; fill = 'rgba(217, 119, 6, 0.2)';
+        } else if (sim.motor1Fault) {
+          pClass = 'state-warn'; bClass = 'badge-warn'; badge = 'MOTOR FAULT COMPENSATING';
+          title = 'M1 25% Thrust Loss Active';
+          msg = 'Asymmetric roll/pitch disturbance active. Observe how Integral action, SMC, or MPC compensates compared to pure LQR.';
+          color = '#F59E0B'; fill = 'rgba(217, 119, 6, 0.2)';
+        } else if (sim.isSaturated) {
+          pClass = 'state-warn'; bClass = 'badge-warn'; badge = 'ACTUATOR SATURATION';
+          title = 'Torque Command Clamped';
+          msg = 'Control effort hit the maximum torque ceiling. Lower aggressiveness or increase torque limit to prevent windup.';
+          color = '#F59E0B'; fill = 'rgba(217, 119, 6, 0.2)';
+        } else if (sim.stabilityScore < 68) {
+          pClass = 'state-warn'; bClass = 'badge-warn'; badge = 'UNDERDAMPED RINGING';
+          title = 'Oscillatory Transient / Large Error';
+          msg = 'High stiffness relative to damping is causing overshoot. Increase derivative damping, Q_ω, or horizon Np.';
+          color = '#F59E0B'; fill = 'rgba(217, 119, 6, 0.2)';
+        }
+
+        dom.warningPanel.className = `panel warning-panel ${pClass}`;
+        dom.warnBadge.className = `warn-badge ${bClass}`;
+        dom.warnBadge.textContent = badge;
+        dom.warnTitle.textContent = title;
+        dom.warnText.textContent = msg;
+        dom.stabMsg.textContent = `${badge} • Score ${sim.stabilityScore}%`;
+        dom.stabMsg.style.color = color;
+
+        const svgEls = dom.warnSvg.querySelectorAll('path, line, circle');
+        svgEls[0].setAttribute('stroke', color);
+        svgEls[0].setAttribute('fill', fill);
+        svgEls[1].setAttribute('stroke', color);
+        svgEls[2].setAttribute('fill', color);
+
+        // Live Math Box per Controller
+        let mathHtml = '';
+        if (activeCase === 'lqr') {
+          mathHtml = `<div class="math-row"><span>CARE Gains [K₁, K₂]:</span><span>[${sim.lqrK[0].toFixed(2)}, ${sim.lqrK[1].toFixed(2)}]</span></div>
+                      <div class="math-row"><span>Closed-Loop Poles:</span><span>${sim.lqrEig}</span></div>`;
+        } else if (activeCase === 'cascaded') {
+          mathHtml = `<div class="math-row"><span>Target Rate ω*:</span><span>${rad2deg(sim.desRollRate).toFixed(1)} °/s</span></div>
+                      <div class="math-row"><span>Actual Rate ω:</span><span>${rad2deg(sim.rollRate).toFixed(1)} °/s</span></div>`;
+        } else if (activeCase === 'smc') {
+          mathHtml = `<div class="math-row"><span>Sliding Surface s:</span><span>${sim.smcSurface.toFixed(3)}</span></div>
+                      <div class="math-row"><span>Chatter Index:</span><span>${sim.chatterMetric.toFixed(2)}</span></div>`;
+        } else if (activeCase === 'mpc') {
+          mathHtml = `<div class="math-row"><span>Horizon Np / dt:</span><span>${ctrlParams.mpc.np} × 40 ms</span></div>
+                      <div class="math-row"><span>Constraint |u|≤:</span><span>${ctrlParams.mpc.uMax.toFixed(1)} N·m</span></div>`;
+        } else {
+          mathHtml = `<div class="math-row"><span>Roll Error e:</span><span>${(env.rollSp - rad2deg(sim.roll)).toFixed(2)}°</span></div>
+                      <div class="math-row"><span>Integrator State:</span><span>${sim.rollInt.toFixed(3)}</span></div>`;
+        }
+        dom.liveMathBox.innerHTML = mathHtml;
+
+        // Tab 3: Motor Mixer Telemetry
+        let sumLift = 0;
+        for (let i = 0; i < 4; i++) {
+          const n = sim.motors[i];
+          sumLift += n;
+          const pct = clamp((n / 9.2) * 100, 0, 100);
+          const pwm = Math.round(1000 + pct * 10);
+          const rpm = Math.round(2000 + pct * 82);
+          document.getElementById(`mcPct${i}`).textContent = `${pct.toFixed(0)}%`;
+          document.getElementById(`mcBar${i}`).style.width = `${pct.toFixed(1)}%`;
+          document.getElementById(`mcPwm${i}`).textContent = `${pwm} µs`;
+          document.getElementById(`mcRpm${i}`).textContent = `${rpm} RPM`;
+          document.getElementById(`mcN${i}`).textContent = `${n.toFixed(2)} N`;
+
+          const card = document.getElementById(`mc${i}`);
+          card.classList.toggle('fault', i === 0 && sim.motor1Fault);
+          card.classList.toggle('sat', n >= 8.8);
+        }
+        dom.totLift.textContent = `${sumLift.toFixed(2)} N`;
+        dom.actStatus.textContent = sim.motor1Fault ? 'M1 FAULT (-25%)' : sim.isSaturated ? 'SATURATED' : 'NOMINAL';
+        dom.actStatus.style.color = sim.motor1Fault ? '#EF4444' : sim.isSaturated ? '#F59E0B' : '#34D399';
+      }
+
+      // ---------------- BUILD DYNAMIC CONTROLLER SLIDERS ----------------
+      function renderControllerUI() {
+        const cfg = CASES[activeCase];
+        dom.dynamicTitle.textContent = cfg.title;
+        dom.dynamicArch.textContent = cfg.arch;
+        dom.ctrlParamTitle.textContent = cfg.paramTitle;
+        dom.presetContextLabel.textContent = `Case ${cfg.num} Presets`;
+        dom.eqPane.innerHTML = cfg.eqHtml;
+        dom.mpcLegItem.style.display = activeCase === 'mpc' ? 'inline-flex' : 'none';
+        dom.smcLegItem.style.display = activeCase === 'smc' ? 'inline-flex' : 'none';
+
+        dom.ctrlSlidersContainer.innerHTML = cfg.params.map((p) => {
+          const val = ctrlParams[activeCase][p.key];
+          return `
+            <div class="slider-row">
+              <div class="slider-top">
+                <span class="slider-lbl">${p.label}</span>
+                <span class="slider-val" id="cval_${p.key}">${Number(val).toFixed(p.step < 0.01 ? 3 : p.step < 1 ? 2 : 0)}${p.unit}</span>
+              </div>
+              <input type="range" id="csl_${p.key}" min="${p.min}" max="${p.max}" step="${p.step}" value="${val}" />
+            </div>`;
+        }).join('');
+
+        cfg.params.forEach((p) => {
+          const sl = document.getElementById(`csl_${p.key}`);
+          sl.addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            ctrlParams[activeCase][p.key] = v;
+            document.getElementById(`cval_${p.key}`).textContent =
+              `${v.toFixed(p.step < 0.01 ? 3 : p.step < 1 ? 2 : 0)}${p.unit}`;
+            dom.presetChips.forEach((c) => c.classList.remove('active'));
+          });
+        });
+      }
+
+      function syncEnvSliders() {
+        dom.envSliders.rollSp.value = env.rollSp;
+        dom.envSliders.pitchSp.value = env.pitchSp;
+        dom.envSliders.wind.value = env.wind;
+        dom.envSliders.inertiaScale.value = env.inertiaScale;
+        dom.envSliders.motorLagMs.value = env.motorLagMs;
+        dom.envSliders.noiseDeg.value = env.noiseDeg;
+
+        dom.envVals.rollSp.textContent = `${env.rollSp >= 0 ? '+' : ''}${env.rollSp.toFixed(1)}°`;
+        dom.envVals.pitchSp.textContent = `${env.pitchSp >= 0 ? '+' : ''}${env.pitchSp.toFixed(1)}°`;
+        dom.envVals.wind.textContent = `${env.wind >= 0 ? '+' : ''}${env.wind.toFixed(2)} N·m`;
+        dom.envVals.inertiaScale.textContent = `${env.inertiaScale.toFixed(2)}×`;
+        dom.envVals.motorLagMs.textContent = `${env.motorLagMs.toFixed(0)} ms`;
+        dom.envVals.noiseDeg.textContent = `${env.noiseDeg.toFixed(2)}°`;
+      }
+
+      function resetSimState(restoreNominal = false) {
+        if (restoreNominal) {
+          const nom = CASES[activeCase].presets.nominal;
+          CASES[activeCase].params.forEach((p) => { ctrlParams[activeCase][p.key] = nom[p.key]; });
+          env.rollSp = 0; env.pitchSp = 0; env.wind = 0;
+          env.inertiaScale = 1.0; env.motorLagMs = 20; env.noiseDeg = 0;
+          sim.motor1Fault = false;
+          dom.btnFault.textContent = '⚠ M1 25% Fault: OFF';
+          dom.btnFault.classList.remove('active-red');
+          renderControllerUI();
+          syncEnvSliders();
+          dom.presetChips.forEach((c) => c.classList.toggle('active', c.dataset.scenario === 'nominal'));
+        }
+        sim.t = 0;
+        sim.roll = 0; sim.rollRate = 0; sim.rollInt = 0; sim.rollFiltRate = 0; sim.rollPrevErr = 0;
+        sim.pitch = 0; sim.pitchRate = 0; sim.pitchInt = 0; sim.pitchFiltRate = 0; sim.pitchPrevErr = 0;
+        sim.uRollCmd = 0; sim.uRollAct = 0; sim.uPitchCmd = 0; sim.uPitchAct = 0;
+        sim.chatterMetric = 0; sim.peakOvershoot = 0; sim.rmsEffort = 0;
+        sim.mpcWarmRoll = []; sim.mpcWarmPitch = []; sim.mpcPred = [];
+        sim.gustTimer = 0; sim.crashed = false;
+        dom.crashOverlay.classList.remove('visible');
+        history = [];
+        phaseTrail = [];
+      }
+
+      // ---------------- CANVAS RESIZING ----------------
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        [dom.droneCanvas, dom.scopeCanvas, dom.phaseCanvas].forEach((cv) => {
+          const rect = cv.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            cv.width = Math.floor(rect.width * dpr);
+            cv.height = Math.floor(rect.height * dpr);
+            cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+        });
+      }
+
+      // ---------------- EVENT LISTENERS ----------------
+      dom.controlType.addEventListener('change', (e) => {
+        activeCase = e.target.value;
+        renderControllerUI();
+        resetSimState(true);
+      });
+
+      Object.keys(dom.envSliders).forEach((k) => {
+        dom.envSliders[k].addEventListener('input', (e) => {
+          env[k] = parseFloat(e.target.value);
+          syncEnvSliders();
+        });
+      });
+
+      dom.presetChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const sc = chip.dataset.scenario;
+          const pre = CASES[activeCase].presets[sc];
+          if (!pre) return;
+          CASES[activeCase].params.forEach((p) => {
+            if (pre[p.key] !== undefined) ctrlParams[activeCase][p.key] = pre[p.key];
+          });
+          env.rollSp = pre.rollSp ?? 0;
+          env.wind = pre.wind ?? 0;
+          renderControllerUI();
+          syncEnvSliders();
+          dom.presetChips.forEach((c) => c.classList.toggle('active', c === chip));
+          resetSimState(false);
+        });
+      });
+
+      dom.tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          dom.tabBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          dom.tabPanes.forEach((p) => p.classList.toggle('active', p.id === `tab-${activeTab}`));
+          setTimeout(resizeCanvases, 10);
+        });
+      });
+
+      dom.btnPlayPause.addEventListener('click', () => {
+        sim.paused = !sim.paused;
+        dom.btnPlayPause.textContent = sim.paused ? '▶ Play' : '❚❚ Pause';
+        dom.btnPlayPause.classList.toggle('active-teal', !sim.paused);
+        dom.btnPlayPause.classList.toggle('active-amber', sim.paused);
+      });
+
+      dom.btnStep.addEventListener('click', () => {
+        if (sim.crashed) resetSimState(false);
+        env.rollSp = env.rollSp === 15 ? 0 : 15;
+        syncEnvSliders();
+      });
+
+      dom.btnGust.addEventListener('click', () => {
+        if (sim.crashed) resetSimState(false);
+        sim.gustTimer = 0.55;
+        sim.gustTorque = (Math.random() > 0.5 ? 1 : -1) * 2.6;
+      });
+
+      dom.btnFault.addEventListener('click', () => {
+        sim.motor1Fault = !sim.motor1Fault;
+        dom.btnFault.textContent = sim.motor1Fault ? '⚠ M1 25% Fault: ON' : '⚠ M1 25% Fault: OFF';
+        dom.btnFault.classList.toggle('active-red', sim.motor1Fault);
+      });
+
+      dom.btnAutoDemo.addEventListener('click', () => {
+        sim.autoDemo = !sim.autoDemo;
+        dom.btnAutoDemo.textContent = sim.autoDemo ? '◎ Auto-Demo: ON' : '◎ Auto-Demo: OFF';
+        dom.btnAutoDemo.classList.toggle('active-teal', sim.autoDemo);
+      });
+
+      dom.btnReset.addEventListener('click', () => resetSimState(true));
+      dom.btnCrashReset.addEventListener('click', () => resetSimState(true));
+
+      // Interactive Drag-to-Poke on Drone Canvas
+      function getCanvasPos(e) {
+        const rect = dom.droneCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      dom.droneWrap.addEventListener('pointerdown', (e) => {
+        const pos = getCanvasPos(e);
+        drag.active = true;
+        drag.startX = drag.curX = pos.x;
+        drag.startY = drag.curY = pos.y;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!drag.active) return;
+        const pos = getCanvasPos(e);
+        drag.curX = pos.x;
+        drag.curY = pos.y;
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!drag.active) return;
+        drag.active = false;
+        if (sim.crashed) return;
+        const dx = clamp((drag.curX - drag.startX) / 60, -2.5, 2.5);
+        const dy = clamp((drag.curY - drag.startY) / 60, -2.5, 2.5);
+        sim.rollRate += dx * 2.4;
+        sim.pitchRate += dy * 2.4;
+      });
+
+      // Export CSV
+      dom.btnExport.addEventListener('click', () => {
+        const header = 'time_s,setpoint_deg,roll_deg,pitch_deg,angular_rate_dps,control_torque_Nm,M1_N,M2_N,M3_N,M4_N,stability_score';
+        const rows = history.map((d) => [
+          d.t.toFixed(3), d.sp.toFixed(2), d.roll.toFixed(3), d.pitch.toFixed(3),
+          d.rate.toFixed(2), d.u.toFixed(3),
+          d.m[0].toFixed(3), d.m[1].toFixed(3), d.m[2].toFixed(3), d.m[3].toFixed(3),
+          d.score
+        ].join(','));
+        const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `air-gridlab-drone-${CASES[activeCase].csvTag}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // ---------------- MAIN ANIMATION LOOP ----------------
+      function loop(now) {
+        if (lastFrame === null) lastFrame = now;
+        const frameDt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        if (!sim.paused && !sim.crashed) {
+          accum += frameDt;
+          while (accum >= DT) {
+            stepPhysics(DT);
+            accum -= DT;
+          }
+        }
+
+        drawDroneStage(frameDt);
+        if (activeTab === 'scope') drawScope();
+        if (activeTab === 'phase') drawPhasePlane();
+        updateUI();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resizeCanvases);
+      window.onload = function () {
+        renderControllerUI();
+        syncEnvSliders();
+        resizeCanvases();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
