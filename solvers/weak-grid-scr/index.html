@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weak-Grid &amp; IBR Screening (SCR / WSCR) — AIR GridLab</title>
+  <meta name="description" content="Free, 100% client-side weak-grid and inverter-based resource (IBR) screening solver: SCR, ERCOT WSCR, exact POI voltage rise, P-V nose curves, and GFM/SynCon flags." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #0C1A30;
+      --bg-surface: #0F172A;
+      --bg-card: #102A43;
+      --bg-input: #0B1629;
+      --border: rgba(125, 224, 212, 0.16);
+      --border-strong: rgba(13, 148, 136, 0.45);
+      --teal-primary: #0D9488;
+      --teal-emerald: #00A88F;
+      --teal-bright: #14B8A6;
+      --aqua: #7DE0D4;
+      --amber: #F59E0B;
+      --amber-soft: rgba(217, 119, 6, 0.16);
+      --red: #EF4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --green: #10B981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --radius: 14px;
+      --max-w: 1220px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 85% 6%, rgba(13, 148, 136, 0.16), transparent 36%),
+        radial-gradient(circle at 10% 30%, rgba(20, 184, 166, 0.08), transparent 40%),
+        linear-gradient(rgba(125, 224, 212, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125, 224, 212, 0.03) 1px, transparent 1px);
+      background-size: auto, auto, 44px 44px, 44px 44px;
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(12, 26, 48, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0D9488, #0F766E);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 16px rgba(13, 148, 136, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-divider { color: var(--text-dim); font-weight: 400; }
+    .brand-sub { color: var(--aqua); font-weight: 600; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover { color: var(--text-main); }
+
+    .nav-cta {
+      padding: 7px 13px;
+      border-radius: 8px;
+      background: rgba(13, 148, 136, 0.16);
+      border: 1px solid var(--border-strong);
+      color: var(--aqua) !important;
+      font-weight: 600;
+    }
+
+    /* Header */
+    .solver-head {
+      padding: 32px 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .breadcrumb {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--aqua);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .solver-head h1 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .solver-head p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 740px;
+    }
+
+    .head-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(16, 42, 67, 0.85);
+      color: var(--text-main);
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: #143352;
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, var(--teal-primary), var(--teal-emerald));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-teal:hover {
+      background: linear-gradient(135deg, var(--teal-bright), var(--teal-primary));
+    }
+
+    /* Presets Bar */
+    .presets-bar {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: var(--aqua);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(16, 42, 67, 0.9);
+    }
+
+    .preset-btn.active {
+      border-color: var(--teal-bright);
+      background: rgba(13, 148, 136, 0.18);
+      box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.25);
+    }
+
+    .preset-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .preset-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    /* Status Banner */
+    .status-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .status-strong {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #D1FAE5;
+    }
+
+    .status-weak {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #FEF3C7;
+    }
+
+    .status-very-weak {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #FEE2E2;
+    }
+
+    .status-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      background: rgba(12, 26, 48, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Workspace Split */
+    .workspace {
+      display: grid;
+      grid-template-columns: 375px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(16, 42, 67, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--aqua);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #E2E8F0;
+    }
+
+    .field-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    input[type="number"]:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--teal-bright);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal-bright);
+      cursor: pointer;
+    }
+
+    .unit-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      min-width: 42px;
+      text-align: right;
+    }
+
+    .quick-q-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .chip-btn {
+      flex: 1;
+      padding: 5px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--aqua);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      background: rgba(13, 148, 136, 0.22);
+      border-color: var(--teal-bright);
+    }
+
+    /* Nearby IBR Rows */
+    .nearby-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .nearby-row {
+      background: rgba(11, 22, 41, 0.85);
+      border: 1px solid rgba(125, 224, 212, 0.14);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .nearby-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .nearby-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .nearby-grid label {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .remove-btn {
+      background: transparent;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #FCA5A5;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .remove-btn:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    .add-btn {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px dashed var(--border-strong);
+      background: rgba(13, 148, 136, 0.1);
+      color: var(--aqua);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .add-btn:hover {
+      background: rgba(13, 148, 136, 0.22);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(180deg, rgba(16, 42, 67, 0.94), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+    }
+
+    .kpi-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.42rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .kpi-val.good { color: #34D399; }
+    .kpi-val.warn { color: var(--amber); }
+    .kpi-val.bad  { color: #F87171; }
+
+    .kpi-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--aqua);
+      margin-top: 5px;
+    }
+
+    /* Charts */
+    .chart-card {
+      background: linear-gradient(180deg, rgba(16, 42, 67, 0.9), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chart-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .chart-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .plot-box {
+      width: 100%;
+      height: 360px;
+    }
+
+    .plot-box-sm {
+      width: 100%;
+      height: 270px;
+    }
+
+    /* Breakdown Table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .data-table th, .data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      text-align: left;
+    }
+
+    .data-table th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: var(--aqua);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .data-table td.mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Equations Collapsible */
+    details.eq-box {
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      margin: 18px 0;
+    }
+
+    details.eq-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--aqua);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .eq-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .eq-item {
+      background: var(--bg-input);
+      border: 1px solid rgba(125, 224, 212, 0.14);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .eq-item strong {
+      display: block;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .eq-formula {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--aqua);
+      font-size: 0.8rem;
+      margin: 5px 0;
+      display: block;
+    }
+
+    /* CTA & Disclaimer */
+    .cta-band {
+      background: linear-gradient(135deg, rgba(16, 42, 67, 0.92), rgba(13, 148, 136, 0.16));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .cta-band h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .cta-band p { color: var(--text-muted); font-size: 0.88rem; }
+
+    .disclaimer {
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: #FDE68A;
+      font-size: 0.83rem;
+    }
+
+    footer {
+      margin-top: 32px;
+      border-top: 1px solid var(--border);
+      padding: 22px 0 34px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tagline {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--aqua);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links a:not(.nav-cta) { display: none; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../../" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F8FAFC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12c2.2-6 4.4-6 6.6 0s4.4 6 6.6 0 4.4-6 6.8 0" />
+            <circle cx="12" cy="12" r="9.5" stroke="#7DE0D4" stroke-opacity="0.55" stroke-width="1.4" />
+          </svg>
+        </span>
+        <span>AIR <span class="brand-divider">|</span> <span class="brand-sub">GridLab</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Solver Navigation">
+        <a href="../../">← All Solvers</a>
+        <a href="https://www.linkedin.com/company/airforpulse/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="https://airpulse.substack.com/s/global-power-brief" target="_blank" rel="noopener" class="nav-cta">Global Power Brief ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Title Header -->
+    <section class="solver-head">
+      <div>
+        <div class="breadcrumb">AIR GridLab / SOLVER 03 • WEAK GRIDS &amp; IBR</div>
+        <h1>Weak-Grid &amp; IBR Screening (SCR / WSCR)</h1>
+        <p>
+          Instant pre-study screening for solar, wind, and BESS interconnections: Short-Circuit Ratio (SCR), ERCOT Weighted SCR (WSCR), exact steady-state POI voltage rise, P–V nose-curve margin, and early GFM / synchronous condenser flags.
+        </p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="resetBtn" type="button">Reset Preset</button>
+        <button class="btn btn-teal" id="exportBtn" type="button">Export CSV</button>
+      </div>
+    </section>
+
+    <!-- Network Presets -->
+    <section class="presets-bar">
+      <div class="presets-label">
+        <span>Interconnection Presets (MATLAB Benchmarked)</span>
+        <span>Click to load</span>
+      </div>
+      <div class="presets-grid" id="presetsGrid"></div>
+    </section>
+
+    <!-- Live Screening Status Banner -->
+    <section class="status-banner status-very-weak" id="statusBanner">
+      <div id="statusText">Loading screening evaluation...</div>
+      <span class="status-pill" id="statusPill">—</span>
+    </section>
+
+    <!-- Main Split Workspace -->
+    <section class="workspace">
+      <!-- Left Column: Inputs -->
+      <div>
+        <!-- Panel 1: POI & Grid Strength -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>1. Grid Strength at POI</span>
+            <span id="zthBadge">|Z_th| = — Ω</span>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="Un">Nominal POI Voltage (U_n)</label>
+              <span class="field-hint">11 to 500 kV</span>
+            </div>
+            <div class="input-row">
+              <input type="number" id="Un" value="132" min="1" max="800" step="1" />
+              <span class="unit-tag">kV</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="Ssc">POI Short-Circuit Level (S_sc)</label>
+              <span class="field-hint">3-phase fault MVA</span>
+            </div>
+            <div class="input-row">
+              <input type="number" id="Ssc" value="450" min="10" max="50000" step="10" />
+              <span class="unit-tag">MVA</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="XR">Grid X/R Ratio</label>
+              <span class="field-hint" id="xrHint">X/R = 5.0</span>
+            </div>
+            <div class="input-row">
+              <input type="range" id="XR_range" min="1" max="15" step="0.5" value="5" />
+              <input type="number" id="XR" value="5" min="0.5" max="30" step="0.5" style="max-width: 82px;" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="Vs_pu">Upstream Source Voltage (V_s)</label>
+              <span class="field-hint">Thevenin emf</span>
+            </div>
+            <div class="input-row">
+              <input type="number" id="Vs_pu" value="1.00" min="0.90" max="1.10" step="0.01" />
+              <span class="unit-tag">pu</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Target IBR Plant -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>2. Target IBR Plant</span>
+            <span id="pfBadge">PF = 1.000</span>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="P_ibr">Active Power Export (P_IBR)</label>
+              <span class="field-hint" id="pHint">200 MW</span>
+            </div>
+            <div class="input-row">
+              <input type="range" id="P_range" min="5" max="600" step="5" value="200" />
+              <input type="number" id="P_ibr" value="200" min="1" max="3000" step="5" style="max-width: 90px;" />
+              <span class="unit-tag">MW</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="Q_ibr">Reactive Power at POI (Q_IBR)</label>
+              <span class="field-hint">+ Inject / − Absorb</span>
+            </div>
+            <div class="input-row">
+              <input type="range" id="Q_range" min="-150" max="150" step="5" value="0" />
+              <input type="number" id="Q_ibr" value="0" min="-1000" max="1000" step="5" style="max-width: 90px;" />
+              <span class="unit-tag">MVAr</span>
+            </div>
+            <div class="quick-q-row">
+              <button class="chip-btn" type="button" data-qratio="-0.20">Absorb −20%</button>
+              <button class="chip-btn" type="button" data-qratio="0">Unity (0)</button>
+              <button class="chip-btn" type="button" data-qratio="0.20">Inject +20%</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Nearby IBR Cluster (ERCOT WSCR) -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>3. Nearby IBR Pocket (WSCR)</span>
+            <span id="pocketTotalBadge">Total: 350 MW</span>
+          </div>
+          <div class="nearby-list" id="nearbyList"></div>
+          <button class="add-btn" id="addNearbyBtn" type="button">+ Add Nearby IBR Plant</button>
+        </div>
+      </div>
+
+      <!-- Right Column: KPIs, Charts & Breakdown -->
+      <div>
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Single-Plant SCR</div>
+            <div class="kpi-val" id="kpiSCR">—</div>
+            <div class="kpi-sub" id="kpiSCRSub">S_sc / P_IBR</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Weighted SCR (WSCR)</div>
+            <div class="kpi-val" id="kpiWSCR">—</div>
+            <div class="kpi-sub" id="kpiWSCRSub">ERCOT multi-IBR</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Exact POI Voltage</div>
+            <div class="kpi-val" id="kpiVpoi">—</div>
+            <div class="kpi-sub" id="kpiVpoiSub">ΔV: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">P–V Nose Limit (P_max)</div>
+            <div class="kpi-val" id="kpiPmax">—</div>
+            <div class="kpi-sub" id="kpiPmaxSub">Margin: —</div>
+          </div>
+        </div>
+
+        <!-- Chart 1: P-V Stability Nose Curve -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Weak-Grid P–V Stability &amp; Nose-Curve Screening</div>
+            <div class="chart-note">Teal: Unity PF • Aqua: Absorbing Q (−20%) • Amber: Injecting Q (+20%)</div>
+          </div>
+          <div id="pvChart" class="plot-box"></div>
+        </div>
+
+        <!-- Chart 2: X/R Voltage-Rise Sensitivity -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">POI Voltage Sensitivity Across Grid X/R Ratios</div>
+            <div class="chart-note">Shows why low-X/R rural feeders suffer steep voltage rise even at unity PF</div>
+          </div>
+          <div id="xrChart" class="plot-box-sm"></div>
+        </div>
+
+        <!-- Technical Breakdown Table -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>Thevenin Equivalent &amp; Screening Summary</span>
+            <span>Exact Radial Model</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Computed Value</th>
+                <th>Engineering Interpretation</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Equations -->
+    <details class="eq-box">
+      <summary>
+        <span>Weak-Grid Screening Equations, Standards &amp; Assumptions</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-muted);">Click to Expand</span>
+      </summary>
+      <div class="eq-grid">
+        <div class="eq-item">
+          <strong>1. Short-Circuit Ratio (SCR)</strong>
+          <span class="eq-formula">SCR = S_sc / P_IBR</span>
+          Measures local grid strength for a single isolated plant. Ignores electrical coupling with neighbouring renewable plants in the same weak pocket.
+        </div>
+        <div class="eq-item">
+          <strong>2. ERCOT Weighted SCR (WSCR)</strong>
+          <span class="eq-formula">WSCR = Σ(S_sc,i · P_i) / (Σ P_i)²</span>
+          Accounts for multi-IBR interaction assuming full electrical coupling across nearby plants. Thresholds: ≥ 3.0 Strong (GFL OK), 1.5–3.0 Weak (EMT check), &lt; 1.5 Very Weak (GFM / SynCon).
+        </div>
+        <div class="eq-item">
+          <strong>3. Grid Thevenin Impedance</strong>
+          <span class="eq-formula">|Z_th| = U_n² / S_sc</span>
+          <span class="eq-formula">X_th = |Z_th| / √(1 + (R/X)²), R_th = X_th / (X/R)</span>
+          Lower short-circuit MVA increases |Z_th|, amplifying both active-power (R·P) and reactive-power (X·Q) voltage shifts.
+        </div>
+        <div class="eq-item">
+          <strong>4. Exact Radial POI Voltage &amp; Nose Point</strong>
+          <span class="eq-formula">V_POI² = [b + √(b² − 4c)] / 2</span>
+          Where b = V_s² + 2(R_th·P + X_th·Q) and c = |Z_th|²(P² + Q²). Steady-state voltage collapse occurs when b² − 4c &lt; 0 (P &gt; P_max).
+        </div>
+      </div>
+    </details>
+
+    <!-- Publication Tie-In -->
+    <section class="cta-band">
+      <div>
+        <h3>Tracking real-world weak-grid, HVDC &amp; grid-forming rollouts?</h3>
+        <p>Read <strong>The Global Power Brief</strong> on Substack for daily verified grid-stability engineering analysis across Europe, India, Australia, and the Americas.</p>
+      </div>
+      <a href="https://airpulse.substack.com/s/global-power-brief" target="_blank" rel="noopener" class="btn btn-teal">Read Global Power Brief ↗</a>
+    </section>
+
+    <div class="disclaimer">
+      <strong>Engineering Screening Notice:</strong> Designed for rapid pre-study weak-grid screening, feasibility checks, and education. WSCR assumes full electrical interaction between listed pocket plants (conservative lower bound). Always verify final inverter PLL stability, harmonic resonance, and grid-code compliance with certified RMS/EMT software (PSCAD, PowerFactory, PSS/E).
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>AIR | Power Engineering</strong>
+        <div class="tagline">Learn. Simulate. Analyse. Engineer.</div>
+      </div>
+      <div>100% Client-Side Computation • Zero Data Sent to Any Server</div>
+    </div>
+  </footer>
+
+  <script>
+    const PRESETS = [
+      {
+        id: 'strong400',
+        name: 'Strong 400 kV Grid',
+        sub: '3,000 MVA • 250 MW • X/R 10',
+        Un: 400, Ssc: 3000, XR: 10.0, Vs_pu: 1.00, P_ibr: 250, Q_ibr: 0,
+        nearby: []
+      },
+      {
+        id: 'weak132',
+        name: 'Weak 132 kV Solar Pocket',
+        sub: '450 MVA • 200+150 MW • X/R 5',
+        Un: 132, Ssc: 450, XR: 5.0, Vs_pu: 1.00, P_ibr: 200, Q_ibr: 0,
+        nearby: [{ name: 'Adjacent Solar Farm', P: 150, Ssc: 420 }]
+      },
+      {
+        id: 'veryweakwind',
+        name: 'Very Weak Remote Wind',
+        sub: '280 MVA • 150+120 MW • +20 MVAr',
+        Un: 132, Ssc: 280, XR: 3.0, Vs_pu: 1.00, P_ibr: 150, Q_ibr: 20,
+        nearby: [{ name: 'Adjacent Wind Park', P: 120, Ssc: 260 }]
+      },
+      {
+        id: 'rural33',
+        name: 'High-R Rural 33 kV PV',
+        sub: '90 MVA • 35+20 MW • X/R 2',
+        Un: 33, Ssc: 90, XR: 2.0, Vs_pu: 1.00, P_ibr: 35, Q_ibr: 0,
+        nearby: [{ name: 'Nearby Feeder PV', P: 20, Ssc: 85 }]
+      }
+    ];
+
+    let activePresetId = 'weak132';
+    let nearbyPlants = [];
+    let lastResult = null;
+
+    const el = (id) => document.getElementById(id);
+
+    function renderPresets() {
+      const grid = el('presetsGrid');
+      grid.innerHTML = '';
+      PRESETS.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn' + (p.id === activePresetId ? ' active' : '');
+        btn.innerHTML = `<span class="preset-title">${p.name}</span><span class="preset-sub">${p.sub}</span>`;
+        btn.addEventListener('click', () => loadPreset(p.id));
+        grid.appendChild(btn);
+      });
+    }
+
+    function loadPreset(id) {
+      const p = PRESETS.find((x) => x.id === id) || PRESETS[1];
+      activePresetId = p.id;
+      el('Un').value = p.Un;
+      el('Ssc').value = p.Ssc;
+      el('XR').value = p.XR;
+      el('XR_range').value = Math.min(Math.max(p.XR, 1), 15);
+      el('Vs_pu').value = p.Vs_pu.toFixed(2);
+      el('P_ibr').value = p.P_ibr;
+      el('P_range').max = Math.max(400, Math.ceil(p.P_ibr * 2.5 / 50) * 50);
+      el('P_range').value = p.P_ibr;
+      el('Q_ibr').value = p.Q_ibr;
+      el('Q_range').value = Math.min(Math.max(p.Q_ibr, -150), 150);
+      nearbyPlants = p.nearby.map((n) => ({ ...n }));
+      renderPresets();
+      renderNearby();
+      computeAndRender();
+    }
+
+    function renderNearby() {
+      const container = el('nearbyList');
+      container.innerHTML = '';
+      if (nearbyPlants.length === 0) {
+        container.innerHTML = `<div style="font-size:0.82rem; color:var(--text-muted); padding:6px 2px;">No nearby IBR plants added (WSCR equals single-plant SCR).</div>`;
+        return;
+      }
+      nearbyPlants.forEach((plant, idx) => {
+        const row = document.createElement('div');
+        row.className = 'nearby-row';
+        row.innerHTML = `
+          <div class="nearby-head">
+            <input type="text" value="${plant.name}" data-idx="${idx}" data-field="name" style="font-family:Inter,sans-serif; font-weight:600; font-size:0.83rem; padding:5px 8px;" />
+            <button type="button" class="remove-btn" data-remove="${idx}">Remove</button>
+          </div>
+          <div class="nearby-grid">
+            <div>
+              <label>Rating P_${idx + 2} (MW)</label>
+              <input type="number" min="0" max="5000" step="5" value="${plant.P}" data-idx="${idx}" data-field="P" />
+            </div>
+            <div>
+              <label>Fault Level S_sc,${idx + 2} (MVA)</label>
+              <input type="number" min="1" max="50000" step="10" value="${plant.Ssc}" data-idx="${idx}" data-field="Ssc" />
+            </div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll('input').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          nearbyPlants[idx][field] = field === 'name' ? e.target.value : Math.max(0, Number(e.target.value) || 0);
+          computeAndRender();
+        });
+      });
+
+      container.querySelectorAll('[data-remove]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          nearbyPlants.splice(Number(e.target.dataset.remove), 1);
+          renderNearby();
+          computeAndRender();
+        });
+      });
+    }
+
+    function solveRadialVoltage(Un, Z_th, R_th, X_th, Vs_pu, P, Q) {
+      const Vs = Vs_pu * Un;
+      const b = Vs * Vs + 2 * (R_th * P + X_th * Q);
+      const c = (Z_th * Z_th) * (P * P + Q * Q);
+      const disc = b * b - 4 * c;
+      if (disc < 0) return { collapsed: true, V_pu: NaN, V_kV: NaN, dV_pct: NaN };
+      const V_kV = Math.sqrt((b + Math.sqrt(disc)) / 2);
+      const V_pu = V_kV / Un;
+      return { collapsed: false, V_pu, V_kV, dV_pct: (V_pu - Vs_pu) * 100 };
+    }
+
+    function solvePmax(Un, Z_th, R_th, X_th, Vs_pu, kq) {
+      const Vs = Vs_pu * Un;
+      const denom = 2 * (Z_th * Math.sqrt(1 + kq * kq) - (R_th + kq * X_th));
+      return denom > 1e-9 ? (Vs * Vs) / denom : Infinity;
+    }
+
+    function computeAndRender() {
+      const Un    = Math.max(1, Number(el('Un').value) || 132);
+      const Ssc   = Math.max(1, Number(el('Ssc').value) || 450);
+      const XR    = Math.max(0.2, Number(el('XR').value) || 5);
+      const Vs_pu = Math.min(Math.max(Number(el('Vs_pu').value) || 1.0, 0.85), 1.15);
+      const P_ibr = Math.max(0.1, Number(el('P_ibr').value) || 1);
+      const Q_ibr = Number(el('Q_ibr').value) || 0;
+
+      el('xrHint').textContent = `X/R = ${XR.toFixed(1)}`;
+      el('pHint').textContent  = `${P_ibr.toFixed(0)} MW`;
+
+      const S_ibr = Math.hypot(P_ibr, Q_ibr);
+      const pf = S_ibr > 0 ? P_ibr / S_ibr : 1;
+      const pfDir = Q_ibr > 0.01 ? 'Over-excited (Injecting Q)' : (Q_ibr < -0.01 ? 'Under-excited (Absorbing Q)' : 'Unity PF');
+      el('pfBadge').textContent = `PF = ${pf.toFixed(3)}`;
+
+      // 1. SCR & ERCOT WSCR
+      const SCR = Ssc / P_ibr;
+      let num = Ssc * P_ibr;
+      let P_tot = P_ibr;
+      nearbyPlants.forEach((n) => {
+        if (n.P > 0 && n.Ssc > 0) {
+          num += n.Ssc * n.P;
+          P_tot += n.P;
+        }
+      });
+      const WSCR = num / (P_tot * P_tot);
+      el('pocketTotalBadge').textContent = `Pocket: ${P_tot.toFixed(0)} MW`;
+
+      // 2. Thevenin Impedance
+      const Z_th = (Un * Un) / Ssc;
+      const X_th = Z_th / Math.sqrt(1 + Math.pow(1 / XR, 2));
+      const R_th = X_th / XR;
+      el('zthBadge').textContent = `|Z_th| = ${Z_th.toFixed(3)} Ω`;
+
+      // 3. Exact POI Voltage & Linearized Comparison
+      const volt = solveRadialVoltage(Un, Z_th, R_th, X_th, Vs_pu, P_ibr, Q_ibr);
+      const dV_lin_pct = ((R_th * P_ibr + X_th * Q_ibr) / (Un * Un)) * 100;
+
+      // 4. Nose-Curve Transfer Limit
+      const kq = Q_ibr / P_ibr;
+      const P_max = solvePmax(Un, Z_th, R_th, X_th, Vs_pu, kq);
+      const margin_MW = P_max - P_ibr;
+      const margin_pct = isFinite(P_max) && P_max > 0 ? (margin_MW / P_max) * 100 : 100;
+
+      // 5. Screening Classification
+      let cls = 'strong', pill = 'STRONG • GFL OK', advice = '';
+      if (volt.collapsed || WSCR < 1.5) {
+        cls = 'very-weak';
+        pill = volt.collapsed ? 'VOLTAGE COLLAPSE' : 'VERY WEAK • GFM / SYNCON';
+        advice = volt.collapsed
+          ? `<strong>STEADY-STATE COLLAPSE:</strong> ${P_ibr.toFixed(1)} MW exceeds the radial nose-curve limit (${P_max.toFixed(1)} MW). Reduce export, add reactive support, or reinforce the grid.`
+          : `<strong>VERY WEAK GRID (WSCR = ${WSCR.toFixed(2)}):</strong> High risk of PLL oscillation and control instability under grid-following (GFL) inverters. <strong>Grid-Forming (GFM) control, STATCOM, or a Synchronous Condenser</strong> and full EMT studies are typically required.`;
+      } else if (WSCR < 3.0) {
+        cls = 'weak';
+        pill = 'WEAK • EMT / GFM CHECK';
+        advice = `<strong>WEAK GRID (WSCR = ${WSCR.toFixed(2)}):</strong> Multi-IBR control interaction and voltage sensitivity are elevated. Run site-specific <strong>EMT interoperability studies</strong> and evaluate GFM capability or Q(V) droop tuning.`;
+      } else {
+        cls = 'strong';
+        pill = 'STRONG • GFL OK';
+        advice = `<strong>STRONG GRID (WSCR = ${WSCR.toFixed(2)}):</strong> Standard Grid-Following (GFL) inverter control is typically stable under intact network conditions; verify N−1 outage contingencies.`;
+      }
+
+      if (!volt.collapsed && (volt.V_pu > 1.05 || volt.V_pu < 0.95)) {
+        advice += ` <br><span style="color:#FBBF24;">⚠ Voltage Band Alert: POI voltage (${volt.V_pu.toFixed(4)} pu, ${volt.dV_pct >= 0 ? '+' : ''}${volt.dV_pct.toFixed(2)}%) falls outside ±5% nominal band — consider Q absorption / OLTC tap action.</span>`;
+      }
+
+      const banner = el('statusBanner');
+      banner.className = `status-banner status-${cls}`;
+      el('statusText').innerHTML = advice;
+      el('statusPill').textContent = pill;
+
+      // Update KPIs
+      el('kpiSCR').textContent = SCR.toFixed(2);
+      el('kpiSCR').className = 'kpi-val ' + (SCR >= 3 ? 'good' : (SCR >= 1.5 ? 'warn' : 'bad'));
+      el('kpiSCRSub').textContent = `${Ssc.toFixed(0)} MVA / ${P_ibr.toFixed(0)} MW`;
+
+      el('kpiWSCR').textContent = WSCR.toFixed(2);
+      el('kpiWSCR').className = 'kpi-val ' + (WSCR >= 3 ? 'good' : (WSCR >= 1.5 ? 'warn' : 'bad'));
+      el('kpiWSCRSub').textContent = nearbyPlants.length > 0 ? `${nearbyPlants.length + 1} plants (${P_tot.toFixed(0)} MW)` : 'Single plant (= SCR)';
+
+      if (volt.collapsed) {
+        el('kpiVpoi').textContent = 'COLLAPSE';
+        el('kpiVpoi').className = 'kpi-val bad';
+        el('kpiVpoiSub').textContent = 'No steady-state root';
+      } else {
+        el('kpiVpoi').textContent = `${volt.V_pu.toFixed(4)} pu`;
+        const vOk = volt.V_pu >= 0.95 && volt.V_pu <= 1.05;
+        el('kpiVpoi').className = 'kpi-val ' + (vOk ? 'good' : 'warn');
+        el('kpiVpoiSub').textContent = `ΔV: ${volt.dV_pct >= 0 ? '+' : ''}${volt.dV_pct.toFixed(2)}% (Lin: ${dV_lin_pct >= 0 ? '+' : ''}${dV_lin_pct.toFixed(2)}%)`;
+      }
+
+      el('kpiPmax').textContent = isFinite(P_max) ? `${P_max.toFixed(1)} MW` : '∞';
+      el('kpiPmax').className = 'kpi-val ' + (margin_pct >= 30 ? 'good' : (margin_pct >= 15 ? 'warn' : 'bad'));
+      el('kpiPmaxSub').textContent = isFinite(P_max)
+        ? (margin_MW >= 0 ? `Margin: +${margin_MW.toFixed(1)} MW (${margin_pct.toFixed(1)}%)` : `Over limit by ${Math.abs(margin_MW).toFixed(1)} MW`)
+        : 'Uncapped';
+
+      // Summary Table
+      const tbody = el('summaryTableBody');
+      tbody.innerHTML = `
+        <tr>
+          <td>Grid Thevenin Impedance (|Z_th|)</td>
+          <td class="mono">${Z_th.toFixed(3)} Ω</td>
+          <td>R_th = ${R_th.toFixed(3)} Ω, X_th = ${X_th.toFixed(3)} Ω (R/X = ${(1 / XR).toFixed(4)})</td>
+        </tr>
+        <tr>
+          <td>Short-Circuit Ratio (SCR / WSCR)</td>
+          <td class="mono">${SCR.toFixed(2)} / ${WSCR.toFixed(2)}</td>
+          <td>${nearbyPlants.length > 0 ? `Pocket interaction reduces effective strength by ${(((SCR - WSCR) / SCR) * 100).toFixed(1)}%` : 'No neighbouring IBRs modeled'}</td>
+        </tr>
+        <tr>
+          <td>POI Bus Voltage (Exact vs Linear)</td>
+          <td class="mono">${volt.collapsed ? 'Collapsed' : `${volt.V_pu.toFixed(4)} pu (${volt.V_kV.toFixed(2)} kV)`}</td>
+          <td>${volt.collapsed ? 'Operating point beyond P–V nose' : `Exact ΔV = ${volt.dV_pct >= 0 ? '+' : ''}${volt.dV_pct.toFixed(2)}% vs Linear ≈ ${dV_lin_pct >= 0 ? '+' : ''}${dV_lin_pct.toFixed(2)}%`}</td>
+        </tr>
+        <tr>
+          <td>IBR Operating Point</td>
+          <td class="mono">${P_ibr.toFixed(1)} MW, ${Q_ibr >= 0 ? '+' : ''}${Q_ibr.toFixed(1)} MVAr</td>
+          <td>PF = ${pf.toFixed(3)} — ${pfDir}</td>
+        </tr>
+        <tr>
+          <td>Steady-State Transfer Limit (P_max)</td>
+          <td class="mono">${isFinite(P_max) ? P_max.toFixed(1) + ' MW' : '—'}</td>
+          <td>At current Q/P = ${kq.toFixed(3)}; ${margin_MW >= 0 ? `${margin_pct.toFixed(1)}% headroom to voltage collapse` : 'Exceeds steady-state stability boundary'}</td>
+        </tr>
+      `;
+
+      lastResult = { Un, Ssc, XR, Vs_pu, P_ibr, Q_ibr, SCR, WSCR, P_tot, Z_th, R_th, X_th, volt, dV_lin_pct, P_max, margin_MW, margin_pct, pill };
+
+      drawPVChart(Un, Z_th, R_th, X_th, Vs_pu, P_ibr, Q_ibr, volt, kq);
+      drawXRChart(Un, Ssc, Vs_pu, P_ibr, Q_ibr, XR, volt);
+    }
+
+    function buildNoseCurve(Un, Z_th, R_th, X_th, Vs_pu, kq) {
+      const Pm = solvePmax(Un, Z_th, R_th, X_th, Vs_pu, kq);
+      if (!isFinite(Pm) || Pm <= 0) return { x: [], y: [] };
+      const N = 140;
+      const Vs = Vs_pu * Un;
+      const pUp = [], vUp = [], pLo = [], vLo = [];
+      for (let i = 0; i <= N; i++) {
+        // Cluster points near the nose for crisp curvature
+        const frac = 1 - Math.pow(1 - i / N, 2);
+        const P = frac * Pm * 0.9999;
+        const Q = kq * P;
+        const b = Vs * Vs + 2 * (R_th * P + X_th * Q);
+        const c = (Z_th * Z_th) * (P * P + Q * Q);
+        const disc = Math.max(b * b - 4 * c, 0);
+        const vu = Math.sqrt((b + Math.sqrt(disc)) / 2) / Un;
+        const vl = Math.sqrt(Math.max((b - Math.sqrt(disc)) / 2, 0)) / Un;
+        pUp.push(P); vUp.push(vu);
+        pLo.unshift(P); vLo.unshift(vl);
+      }
+      return { x: pUp.concat(pLo), y: vUp.concat(vLo), Pm };
+    }
+
+    function drawPVChart(Un, Z_th, R_th, X_th, Vs_pu, P_ibr, Q_ibr, volt, kq) {
+      const curves = [
+        { k: -0.20, name: 'Absorbing Q (Q/P = -0.20)', color: '#7DE0D4', dash: 'solid' },
+        { k:  0.00, name: 'Unity PF (Q = 0)',          color: '#14B8A6', dash: 'solid' },
+        { k:  0.20, name: 'Injecting Q (Q/P = +0.20)', color: '#F59E0B', dash: 'solid' }
+      ];
+
+      const traces = curves.map((c) => {
+        const data = buildNoseCurve(Un, Z_th, R_th, X_th, Vs_pu, c.k);
+        return {
+          x: data.x,
+          y: data.y,
+          mode: 'lines',
+          name: c.name,
+          line: { color: c.color, width: 2.3, dash: c.dash },
+          hovertemplate: 'P = %{x:.1f} MW<br>V_POI = %{y:.4f} pu<extra>' + c.name + '</extra>'
+        };
+      });
+
+      // Add custom Q/P curve if user moved away from -0.20 / 0 / +0.20
+      const isStandard = curves.some((c) => Math.abs(c.k - kq) < 0.015);
+      if (!isStandard) {
+        const customData = buildNoseCurve(Un, Z_th, R_th, X_th, Vs_pu, kq);
+        traces.push({
+          x: customData.x,
+          y: customData.y,
+          mode: 'lines',
+          name: `Current Q/P (${kq >= 0 ? '+' : ''}${kq.toFixed(2)})`,
+          line: { color: '#F8FAFC', width: 2.0, dash: 'dot' }
+        });
+      }
+
+      if (!volt.collapsed) {
+        traces.push({
+          x: [P_ibr],
+          y: [volt.V_pu],
+          mode: 'markers',
+          name: `Operating Point (${P_ibr.toFixed(0)} MW, ${volt.V_pu.toFixed(3)} pu)`,
+          marker: { color: '#EF4444', size: 11, line: { color: '#F8FAFC', width: 2 } },
+          hovertemplate: 'Operating Point<br>P = %{x:.1f} MW<br>V_POI = %{y:.4f} pu<extra></extra>'
+        });
+      }
+
+      const layout = {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: '#0B1629',
+        margin: { l: 58, r: 20, t: 18, b: 48 },
+        font: { family: 'Inter, sans-serif', color: '#CBD5E1', size: 12 },
+        xaxis: {
+          title: 'IBR Active Power Export P (MW)',
+          gridcolor: 'rgba(125, 224, 212, 0.12)',
+          zerolinecolor: 'rgba(148, 163, 184, 0.25)'
+        },
+        yaxis: {
+          title: 'POI Bus Voltage V_POI (pu)',
+          range: [0.55, 1.22],
+          gridcolor: 'rgba(125, 224, 212, 0.12)',
+          zerolinecolor: 'rgba(148, 163, 184, 0.25)'
+        },
+        shapes: [
+          { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 1.05, y1: 1.05, line: { color: 'rgba(148,163,184,0.55)', width: 1.2, dash: 'dash' } },
+          { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 0.95, y1: 0.95, line: { color: 'rgba(148,163,184,0.55)', width: 1.2, dash: 'dash' } }
+        ],
+        annotations: [
+          { xref: 'paper', x: 0.99, y: 1.058, xanchor: 'right', text: '+5% Upper Band', showarrow: false, font: { size: 11, color: '#94A3B8', family: 'JetBrains Mono' } },
+          { xref: 'paper', x: 0.99, y: 0.938, xanchor: 'right', text: '−5% Lower Band', showarrow: false, font: { size: 11, color: '#94A3B8', family: 'JetBrains Mono' } }
+        ],
+        legend: {
+          orientation: 'v',
+          x: 0.02, y: 0.04,
+          bgcolor: 'rgba(16, 42, 67, 0.88)',
+          bordercolor: 'rgba(13, 148, 136, 0.45)',
+          borderwidth: 1,
+          font: { size: 11 }
+        }
+      };
+
+      Plotly.react('pvChart', traces, layout, { responsive: true, displayModeBar: false });
+    }
+
+    function drawXRChart(Un, Ssc, Vs_pu, P_ibr, Q_ibr, XR_curr, voltCurr) {
+      const xrVals = [], vExact = [], vUnity = [];
+      const Z_th = (Un * Un) / Ssc;
+      for (let xr = 1.0; xr <= 15.05; xr += 0.5) {
+        const X = Z_th / Math.sqrt(1 + Math.pow(1 / xr, 2));
+        const R = X / xr;
+        const r1 = solveRadialVoltage(Un, Z_th, R, X, Vs_pu, P_ibr, Q_ibr);
+        const r0 = solveRadialVoltage(Un, Z_th, R, X, Vs_pu, P_ibr, 0);
+        xrVals.push(xr);
+        vExact.push(r1.collapsed ? null : r1.V_pu);
+        vUnity.push(r0.collapsed ? null : r0.V_pu);
+      }
+
+      const traces = [
+        {
+          x: xrVals, y: vExact, mode: 'lines',
+          name: `Current Q (${Q_ibr >= 0 ? '+' : ''}${Q_ibr.toFixed(0)} MVAr)`,
+          line: { color: '#14B8A6', width: 2.5 },
+          hovertemplate: 'X/R = %{x:.1f}<br>V_POI = %{y:.4f} pu<extra></extra>'
+        },
+        {
+          x: xrVals, y: vUnity, mode: 'lines',
+          name: 'Reference Unity PF (Q = 0)',
+          line: { color: '#7DE0D4', width: 1.6, dash: 'dot' }
+        }
+      ];
+
+      if (!voltCurr.collapsed) {
+        traces.push({
+          x: [XR_curr], y: [voltCurr.V_pu], mode: 'markers',
+          name: `Current Grid (X/R = ${XR_curr.toFixed(1)})`,
+          marker: { color: '#F59E0B', size: 10, line: { color: '#F8FAFC', width: 1.8 } }
+        });
+      }
+
+      const layout = {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: '#0B1629',
+        margin: { l: 58, r: 20, t: 14, b: 44 },
+        font: { family: 'Inter, sans-serif', color: '#CBD5E1', size: 12 },
+        xaxis: {
+          title: 'Grid X/R Ratio (Low = Resistive Rural, High = Inductive EHV)',
+          gridcolor: 'rgba(125, 224, 212, 0.12)'
+        },
+        yaxis: {
+          title: 'POI Voltage (pu)',
+          gridcolor: 'rgba(125, 224, 212, 0.12)'
+        },
+        shapes: [
+          { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 1.05, y1: 1.05, line: { color: 'rgba(239,68,68,0.55)', width: 1.1, dash: 'dash' } },
+          { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 0.95, y1: 0.95, line: { color: 'rgba(239,68,68,0.55)', width: 1.1, dash: 'dash' } }
+        ],
+        legend: {
+          orientation: 'h',
+          x: 0, y: 1.14,
+          font: { size: 11 }
+        }
+      };
+
+      Plotly.react('xrChart', traces, layout, { responsive: true, displayModeBar: false });
+    }
+
+    function exportCSV() {
+      if (!lastResult) return;
+      const r = lastResult;
+      const rows = [
+        ['AIR GridLab Solver 03 — Weak-Grid & IBR Screening (SCR / WSCR)', ''],
+        ['Nominal POI Voltage U_n (kV)', r.Un],
+        ['POI Short-Circuit Level S_sc (MVA)', r.Ssc],
+        ['Grid X/R Ratio', r.XR],
+        ['Upstream Source Voltage V_s (pu)', r.Vs_pu],
+        ['Target IBR Active Power P_IBR (MW)', r.P_ibr],
+        ['Target IBR Reactive Power Q_IBR (MVAr)', r.Q_ibr],
+        ['Total IBR Pocket Capacity (MW)', r.P_tot],
+        ['Single-Plant SCR', r.SCR.toFixed(4)],
+        ['ERCOT Weighted SCR (WSCR)', r.WSCR.toFixed(4)],
+        ['Thevenin Impedance |Z_th| (Ohm)', r.Z_th.toFixed(4)],
+        ['Thevenin Resistance R_th (Ohm)', r.R_th.toFixed(4)],
+        ['Thevenin Reactance X_th (Ohm)', r.X_th.toFixed(4)],
+        ['Exact POI Voltage (pu)', r.volt.collapsed ? 'COLLAPSE' : r.volt.V_pu.toFixed(4)],
+        ['Exact Voltage Change dV (%)', r.volt.collapsed ? 'COLLAPSE' : r.volt.dV_pct.toFixed(2)],
+        ['Linearized Voltage Change dV (%)', r.dV_lin_pct.toFixed(2)],
+        ['Nose-Curve Transfer Limit P_max (MW)', isFinite(r.P_max) ? r.P_max.toFixed(2) : 'INF'],
+        ['Screening Classification', r.pill]
+      ];
+      const csv = rows.map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AIR_GridLab_Solver03_SCR_WSCR_${r.Un}kV.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event Wiring
+    ['Un', 'Ssc', 'Vs_pu'].forEach((id) => el(id).addEventListener('input', computeAndRender));
+
+    el('XR_range').addEventListener('input', (e) => {
+      el('XR').value = e.target.value;
+      computeAndRender();
+    });
+    el('XR').addEventListener('input', (e) => {
+      el('XR_range').value = Math.min(Math.max(Number(e.target.value) || 1, 1), 15);
+      computeAndRender();
+    });
+
+    el('P_range').addEventListener('input', (e) => {
+      el('P_ibr').value = e.target.value;
+      computeAndRender();
+    });
+    el('P_ibr').addEventListener('input', (e) => {
+      const val = Number(e.target.value) || 1;
+      if (val > Number(el('P_range').max)) el('P_range').max = Math.ceil(val * 1.5 / 50) * 50;
+      el('P_range').value = val;
+      computeAndRender();
+    });
+
+    el('Q_range').addEventListener('input', (e) => {
+      el('Q_ibr').value = e.target.value;
+      computeAndRender();
+    });
+    el('Q_ibr').addEventListener('input', (e) => {
+      el('Q_range').value = Math.min(Math.max(Number(e.target.value) || 0, -150), 150);
+      computeAndRender();
+    });
+
+    document.querySelectorAll('[data-qratio]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const ratio = Number(e.target.dataset.qratio);
+        const P = Number(el('P_ibr').value) || 0;
+        const Q = Math.round(P * ratio);
+        el('Q_ibr').value = Q;
+        el('Q_range').value = Math.min(Math.max(Q, -150), 150);
+        computeAndRender();
+      });
+    });
+
+    el('addNearbyBtn').addEventListener('click', () => {
+      nearbyPlants.push({ name: `Nearby IBR #${nearbyPlants.length + 1}`, P: 100, Ssc: Math.max(50, Math.round((Number(el('Ssc').value) || 400) * 0.9)) });
+      renderNearby();
+      computeAndRender();
+    });
+
+    el('resetBtn').addEventListener('click', () => loadPreset(activePresetId));
+    el('exportBtn').addEventListener('click', exportCSV);
+
+    // Initialize with Preset 2 (Weak 132 kV Solar Pocket — matches MATLAB Figure 1)
+    loadPreset('weak132');
+  </script>
+</body>
+</html>
