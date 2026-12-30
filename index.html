@@ -2,37 +2,59 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AIR GridLab — Interactive Power Systems Screening Workbench</title>
   <meta name="description" content="Free, 100% client-side browser screening solvers for power systems engineers, students, and renewable developers by AIR | Power Engineering." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* ==========================================================================
+       2027 CONTROL ROOM LIQUID GLASS — FLUID RESPONSIVE DESIGN SYSTEM
+       Deep Midnight Navy + Frosted Liquid Glass + Grid Teal + Fault Amber
+       ========================================================================== */
     :root {
-      --bg-canvas: #081224;
-      --bg-navy: #0C1A30;
-      --bg-surface: #0F172A;
-      --bg-card: #102A43;
-      --bg-card-hover: #143352;
-      --bg-console: #07101E;
-      --border: rgba(125, 224, 212, 0.16);
-      --border-strong: rgba(20, 184, 166, 0.55);
-      --teal-primary: #0D9488;
-      --teal-emerald: #00A88F;
-      --teal-bright: #14B8A6;
+      --bg-obsidian: #050B16;
+      --bg-navy: #081224;
+      --bg-glass: rgba(12, 26, 48, 0.62);
+      --bg-glass-strong: rgba(9, 19, 36, 0.82);
+      --bg-glass-recessed: rgba(5, 11, 22, 0.68);
+      --bg-console: #040914;
+
+      --border-glass: rgba(125, 224, 212, 0.16);
+      --border-specular: rgba(255, 255, 255, 0.16);
+      --border-teal: rgba(20, 184, 166, 0.48);
+      --border-amber: rgba(245, 158, 11, 0.48);
+
+      --teal-primary: #14B8A6;
+      --teal-bright: #2DD4BF;
+      --teal-deep: #0D9488;
       --aqua: #7DE0D4;
       --amber: #F59E0B;
-      --amber-soft: rgba(217, 119, 6, 0.15);
+      --amber-soft: rgba(245, 158, 11, 0.14);
       --red: #EF4444;
-      --text-main: #F8FAFC;
-      --text-muted: #94A3B8;
+      --green: #10B981;
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
       --text-dim: #64748B;
-      --radius: 14px;
-      --max-w: 1200px;
+
+      --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-pill: 9999px;
+      --blur-glass: blur(20px) saturate(160%);
+      --shadow-glass: 0 22px 54px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --shadow-hover: 0 28px 68px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(45, 212, 191, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --max-w: 1240px;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -40,138 +62,382 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: calc(92px + env(safe-area-inset-top, 0px));
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background-color: var(--bg-canvas);
+      font-family: var(--font-sans);
+      font-size: clamp(0.92rem, 0.88rem + 0.18vw, 1rem);
+      background-color: var(--bg-obsidian);
+      /* 44px architectural coordinate grid + subtle radial teal glows */
       background-image:
-        radial-gradient(circle at 80% 6%, rgba(13, 148, 136, 0.22), transparent 36%),
-        radial-gradient(circle at 10% 24%, rgba(20, 184, 166, 0.11), transparent 38%),
-        linear-gradient(rgba(125, 224, 212, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(125, 224, 212, 0.035) 1px, transparent 1px);
-      background-size: auto, auto, 42px 42px, 42px 42px;
-      color: var(--text-main);
+        radial-gradient(circle at 82% 8%, rgba(20, 184, 166, 0.16), transparent 36%),
+        radial-gradient(circle at 12% 28%, rgba(125, 224, 212, 0.08), transparent 40%),
+        linear-gradient(rgba(125, 224, 212, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125, 224, 212, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      color: var(--text-primary);
       line-height: 1.6;
-      min-height: 100vh;
-      overflow-x: hidden;
+      min-height: 100dvh;
+      overflow-x: clip;
+      position: relative;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
+    h1, h2, h3, h4 { font-family: var(--font-display); }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    :focus-visible { outline: 2px solid var(--teal-bright); outline-offset: 3px; border-radius: 8px; }
+    .mono { font-family: var(--font-mono); }
+    .tabular { font-variant-numeric: tabular-nums; }
 
     .container {
       width: 100%;
       max-width: var(--max-w);
-      margin: 0 auto;
-      padding: 0 24px;
+      margin-inline: auto;
+      padding-inline: clamp(16px, 3vw, 28px);
+      position: relative;
+      z-index: 2;
     }
 
-    /* Navbar */
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(8, 18, 36, 0.86);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+    /* Ambient Volumetric Glow Orbs */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.2;
+      animation: orbFloat 18s ease-in-out infinite alternate;
+    }
+    .orb-1 { top: -140px; right: -80px; width: 480px; height: 480px; background: #14B8A6; }
+    .orb-2 { top: 260px; left: -160px; width: 420px; height: 420px; background: #0EA5E9; opacity: 0.12; animation-delay: -7s; }
+    .orb-3 { bottom: -120px; right: 16%; width: 380px; height: 380px; background: #0D9488; opacity: 0.12; animation-delay: -11s; }
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, 22px) scale(1.07); }
     }
 
-    .nav-inner {
+    /* Cursor-Tracking Specular Hover Sheen */
+    .glass-sheen {
+      position: relative;
+      --mx: 50%;
+      --my: 50%;
+    }
+    .glass-sheen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      background: radial-gradient(360px circle at var(--mx) var(--my), rgba(125, 224, 212, 0.14), transparent 62%);
+      z-index: 1;
+    }
+    .glass-sheen:hover::after { opacity: 1; }
+    .glass-sheen > * { position: relative; z-index: 2; }
+
+    /* ==========================================================================
+       1. FLOATING LIQUID GLASS TOP NAVBAR
+       ========================================================================== */
+    .nav-wrap {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 0;
+      right: 0;
+      z-index: 200;
+      display: flex;
+      justify-content: center;
+      padding-inline: clamp(12px, 2.5vw, 24px);
+      pointer-events: none;
+    }
+
+    .nav-island {
+      pointer-events: auto;
+      width: 100%;
+      max-width: var(--max-w);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 68px;
-      gap: 16px;
+      gap: 12px;
+      padding: 7px 10px 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-glass-strong);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px solid var(--border-specular);
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      min-width: 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      font-size: 1.08rem;
+      gap: 10px;
+      flex-shrink: 0;
+      min-width: 0;
     }
 
     .brand-mark {
       width: 36px;
       height: 36px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #0D9488, #0F766E);
+      border-radius: 50%;
+      background: linear-gradient(135deg, #14B8A6, #0F766E);
       display: grid;
       place-items: center;
-      box-shadow: 0 0 20px rgba(20, 184, 166, 0.4);
+      box-shadow: 0 0 18px rgba(45, 212, 191, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
     }
 
-    .brand-divider { color: var(--text-dim); font-weight: 400; }
-    .brand-sub { color: var(--aqua); font-weight: 600; }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
 
-    .nav-links {
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.96rem;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .brand-divider { color: var(--text-dim); font-weight: 400; margin: 0 2px; }
+    .brand-sub { color: var(--aqua); font-weight: 700; }
+
+    .brand-ver {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .nav-capsule {
       display: flex;
       align-items: center;
-      gap: 22px;
-      font-size: 0.9rem;
+      gap: 2px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-glass-recessed);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-capsule a {
+      font-size: 0.84rem;
       font-weight: 500;
-      color: var(--text-muted);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      transition: color 0.2s ease, background 0.2s ease;
+      white-space: nowrap;
     }
 
-    .nav-links a:hover { color: var(--text-main); }
+    .nav-capsule a:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+    }
 
-    .nav-cta {
-      padding: 8px 14px;
-      border-radius: 8px;
-      background: rgba(13, 148, 136, 0.16);
-      border: 1px solid var(--border-strong);
-      color: var(--aqua) !important;
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .freq-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.34);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
       font-weight: 600;
-      transition: background 0.2s ease, transform 0.2s ease;
+      color: #6EE7B7;
+      white-space: nowrap;
     }
 
-    .nav-cta:hover {
-      background: rgba(13, 148, 136, 0.3);
+    .pulse-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.26);
+      animation: pulseRing 2s infinite ease-in-out;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.05); }
+    }
+
+    .cmd-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-glass);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: border-color 0.2s ease, background 0.2s ease;
+      white-space: nowrap;
+    }
+    .cmd-btn:hover { border-color: var(--teal-bright); background: rgba(20, 184, 166, 0.16); }
+
+    .icon-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-glass);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .icon-pill:hover {
+      color: var(--text-primary);
+      border-color: var(--teal-bright);
+      background: rgba(20, 184, 166, 0.16);
       transform: translateY(-1px);
     }
 
-    /* Split Interactive Workbench Hero */
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.24), rgba(13, 148, 136, 0.36));
+      border: 1px solid var(--border-teal);
+      color: var(--aqua);
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 0 18px rgba(20, 184, 166, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .nav-cta:hover {
+      background: linear-gradient(135deg, var(--teal-primary), var(--teal-deep));
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .mobile-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-glass);
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    /* Mobile / Tablet Liquid Glass Drawer */
+    .mobile-drawer {
+      position: fixed;
+      top: calc(74px + env(safe-area-inset-top, 0px));
+      left: clamp(12px, 2.5vw, 24px);
+      right: clamp(12px, 2.5vw, 24px);
+      max-height: calc(100dvh - 96px);
+      overflow-y: auto;
+      z-index: 190;
+      background: rgba(9, 19, 36, 0.94);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px solid var(--border-specular);
+      border-radius: var(--radius-md);
+      padding: 10px 18px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease, transform 0.25s var(--ease-out);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .mobile-drawer.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .mobile-drawer a {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .mobile-drawer a:last-child { border-bottom: none; }
+
+    /* ==========================================================================
+       2. SPLIT HERO + CONTAINER-QUERIED CONTROL ROOM WORKBENCH
+       ========================================================================== */
     .hero {
-      padding: 46px 0 36px;
+      padding-top: calc(96px + env(safe-area-inset-top, 0px));
+      padding-bottom: clamp(32px, 4vw, 56px);
     }
 
     .hero-split {
       display: grid;
-      grid-template-columns: 1.02fr 1.18fr;
-      gap: 32px;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.18fr);
+      gap: clamp(24px, 3vw, 40px);
       align-items: center;
     }
+
+    .hero-copy { min-width: 0; }
 
     .eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--aqua);
-      background: rgba(13, 148, 136, 0.14);
-      border: 1px solid var(--border-strong);
-      padding: 6px 13px;
-      border-radius: 999px;
+      background: var(--bg-glass);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px solid var(--border-teal);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
       margin-bottom: 18px;
+      max-width: 100%;
     }
 
-    .pulse-dot {
+    .pulse-teal {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: var(--teal-bright);
       box-shadow: 0 0 10px var(--teal-bright);
       animation: pulseGlow 1.8s infinite ease-in-out;
+      flex-shrink: 0;
     }
 
     @keyframes pulseGlow {
@@ -180,24 +446,26 @@
     }
 
     .hero h1 {
-      font-size: clamp(2rem, 3.8vw, 3.1rem);
+      font-size: clamp(2rem, 1.35rem + 2.6vw, 3.35rem);
       font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.025em;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
       margin-bottom: 16px;
+      color: #ffffff;
     }
 
     .hero h1 span {
-      background: linear-gradient(90deg, #14B8A6, #7DE0D4);
+      display: block;
+      background: linear-gradient(95deg, #2DD4BF 0%, #7DE0D4 55%, #38BDF8 100%);
       -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .hero-desc {
-      font-size: 1rem;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       margin-bottom: 24px;
-      max-width: 540px;
+      max-width: 530px;
     }
 
     .hero-actions {
@@ -210,69 +478,76 @@
     .btn-primary {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
+      min-height: 46px;
       padding: 12px 22px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--teal-primary), var(--teal-emerald));
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 0.94rem;
-      box-shadow: 0 8px 24px rgba(13, 148, 136, 0.34);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #14B8A6, #0D9488);
+      color: #031514;
+      font-weight: 700;
+      font-size: 0.92rem;
+      box-shadow: 0 10px 28px rgba(20, 184, 166, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      transition: transform 0.22s var(--ease-out), box-shadow 0.22s ease, filter 0.2s ease;
     }
-
     .btn-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(20, 184, 166, 0.45);
+      filter: brightness(1.06);
+      box-shadow: 0 16px 36px rgba(45, 212, 191, 0.48);
     }
 
-    .btn-secondary {
+    .btn-glass {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      padding: 12px 18px;
-      border-radius: 10px;
-      background: rgba(16, 42, 67, 0.78);
-      border: 1px solid var(--border);
-      color: var(--text-main);
+      min-height: 46px;
+      padding: 12px 20px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-glass);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px solid var(--border-specular);
+      color: var(--text-primary);
       font-weight: 600;
-      font-size: 0.94rem;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      font-size: 0.92rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.22s var(--ease-out), border-color 0.2s ease, background 0.2s ease;
     }
-
-    .btn-secondary:hover {
-      border-color: var(--border-strong);
-      background: var(--bg-card-hover);
+    .btn-glass:hover {
+      transform: translateY(-2px);
+      border-color: var(--teal-bright);
+      background: rgba(20, 184, 166, 0.14);
     }
 
     .mini-pillars {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--text-muted);
+      gap: 10px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-secondary);
     }
-
     .mini-pillars span {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
     }
+    .mini-pillars b { color: var(--aqua); }
 
-    .mini-pillars b {
-      color: var(--aqua);
-    }
-
-    /* Live Workbench Window (Liveweave-inspired dark IDE frame) */
+    /* Control Room Liquid Glass Simulator Window (CSS Container Query Enabled) */
     .workbench {
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(7, 16, 30, 0.98));
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.5),
-        0 0 0 1px rgba(125, 224, 212, 0.1),
-        0 0 40px rgba(13, 148, 136, 0.14);
+      container-type: inline-size;
+      container-name: workbench;
+      width: 100%;
+      min-width: 0;
+      background: var(--bg-glass-strong);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px solid var(--border-specular);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.6), 0 0 44px rgba(20, 184, 166, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.18);
       overflow: hidden;
     }
 
@@ -282,108 +557,112 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 14px;
-      background: rgba(12, 26, 48, 0.95);
-      border-bottom: 1px solid var(--border);
+      background: rgba(5, 11, 22, 0.76);
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .wb-left-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
 
     .wb-dots {
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-shrink: 0;
     }
-
-    .wb-dots i {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: block;
-    }
-
-    .wb-dots i:nth-child(1) { background: #EF4444; opacity: 0.85; }
-    .wb-dots i:nth-child(2) { background: #F59E0B; opacity: 0.85; }
-    .wb-dots i:nth-child(3) { background: #10B981; opacity: 0.85; }
+    .wb-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .wb-dots i:nth-child(1) { background: #EF4444; }
+    .wb-dots i:nth-child(2) { background: #F59E0B; }
+    .wb-dots i:nth-child(3) { background: #10B981; }
 
     .wb-url {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.73rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
       color: var(--aqua);
-      background: var(--bg-console);
-      border: 1px solid rgba(125, 224, 212, 0.15);
-      padding: 4px 12px;
-      border-radius: 6px;
+      background: rgba(4, 9, 20, 0.92);
+      border: 1px solid rgba(125, 224, 212, 0.16);
+      padding: 4px 10px;
+      border-radius: 8px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 290px;
+      min-width: 0;
     }
 
-    .wb-cycle-btn {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
+    .wb-right-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .wb-active-chip {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
       font-weight: 600;
-      color: var(--aqua);
-      background: rgba(13, 148, 136, 0.16);
-      border: 1px solid rgba(125, 224, 212, 0.3);
+      color: #6EE7B7;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
       padding: 4px 9px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      border-radius: 7px;
       white-space: nowrap;
     }
 
-    .wb-cycle-btn:hover {
-      background: rgba(13, 148, 136, 0.3);
+    .wb-cycle-btn {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--aqua);
+      background: rgba(20, 184, 166, 0.16);
+      border: 1px solid rgba(45, 212, 191, 0.36);
+      padding: 4px 10px;
+      border-radius: 7px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
     }
-
+    .wb-cycle-btn:hover { background: rgba(20, 184, 166, 0.28); }
     .wb-cycle-btn.paused {
       color: var(--amber);
       background: var(--amber-soft);
-      border-color: rgba(245, 158, 11, 0.38);
+      border-color: var(--border-amber);
     }
 
-    /* Auto-Rotating Solver Tabs */
+    /* Workbench Tabs (4 cols default, 2x2 when workbench < 460px) */
     .wb-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      background: rgba(8, 18, 36, 0.9);
-      border-bottom: 1px solid var(--border);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: rgba(6, 13, 26, 0.74);
+      border-bottom: 1px solid var(--border-glass);
     }
 
     .wb-tab {
       position: relative;
-      padding: 11px 10px 13px;
-      background: transparent;
-      border: none;
-      border-right: 1px solid rgba(125, 224, 212, 0.1);
-      color: var(--text-muted);
-      cursor: pointer;
+      padding: 10px 11px 12px;
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
       text-align: left;
       transition: background 0.2s ease, color 0.2s ease;
       overflow: hidden;
+      min-width: 0;
     }
-
     .wb-tab:last-child { border-right: none; }
-
-    .wb-tab:hover {
-      background: rgba(16, 42, 67, 0.55);
-      color: var(--text-main);
-    }
-
-    .wb-tab.active {
-      background: rgba(13, 148, 136, 0.18);
-      color: #ffffff;
-    }
+    .wb-tab:hover { background: rgba(20, 184, 166, 0.08); color: var(--text-primary); }
+    .wb-tab.active { background: rgba(20, 184, 166, 0.16); color: #ffffff; }
 
     .wb-tab-num {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.67rem;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
       color: var(--text-dim);
       margin-bottom: 2px;
     }
-
     .wb-tab.active .wb-tab-num { color: var(--aqua); }
 
     .wb-tab-name {
@@ -395,44 +674,27 @@
       text-overflow: ellipsis;
     }
 
-    .tab-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--teal-bright);
-    }
-
-    .tab-dot.soon { background: var(--amber); }
+    .tab-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal-bright); box-shadow: 0 0 8px var(--teal-bright); flex-shrink: 0; }
 
     .wb-progress {
       position: absolute;
       left: 0;
       bottom: 0;
-      height: 3px;
+      height: 2.5px;
       width: 0%;
       background: linear-gradient(90deg, var(--teal-primary), var(--aqua));
+      box-shadow: 0 0 10px rgba(45, 212, 191, 0.65);
     }
-
-    .wb-tab.active .wb-progress.running {
-      animation: tabFill 4.5s linear forwards;
-    }
-
-    .wb-tab.active .wb-progress.paused-bar {
-      width: 100%;
-      opacity: 0.5;
-    }
-
-    @keyframes tabFill {
-      from { width: 0%; }
-      to { width: 100%; }
-    }
+    .wb-tab.active .wb-progress.running { animation: tabFill 4.5s linear forwards; }
+    .wb-tab.active .wb-progress.paused-bar { width: 100%; opacity: 0.55; }
+    @keyframes tabFill { from { width: 0%; } to { width: 100%; } }
 
     /* Workbench Stage */
     .wb-stage {
-      padding: 16px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
 
     .wb-meta-row {
@@ -440,27 +702,30 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
+      min-width: 0;
     }
 
-    .wb-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
+    .wb-meta-text { min-width: 0; }
+    .wb-title { font-size: 1.02rem; font-weight: 700; color: var(--text-primary); line-height: 1.25; }
+    .wb-subtitle { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
 
-    .wb-subtitle {
-      font-size: 0.81rem;
-      color: var(--text-muted);
-      margin-top: 2px;
+    /* Container-Queried Canvas + KPI Stack */
+    .wb-telemetry-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 168px;
+      gap: 12px;
+      align-items: stretch;
     }
 
     .wb-canvas-wrap {
       position: relative;
       background: var(--bg-console);
-      border: 1px solid rgba(125, 224, 212, 0.16);
-      border-radius: 10px;
+      border: 1px solid rgba(125, 224, 212, 0.18);
+      border-radius: 14px;
       padding: 8px;
-      height: 196px;
+      height: 222px;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
+      min-width: 0;
     }
 
     #wbCanvas {
@@ -472,44 +737,66 @@
     .wb-canvas-tag {
       position: absolute;
       top: 10px;
-      right: 12px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
+      right: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 600;
       color: var(--aqua);
-      background: rgba(12, 26, 48, 0.85);
-      border: 1px solid rgba(125, 224, 212, 0.22);
+      background: rgba(8, 18, 36, 0.88);
+      border: 1px solid rgba(125, 224, 212, 0.25);
       padding: 3px 8px;
-      border-radius: 5px;
+      border-radius: 6px;
+      pointer-events: none;
     }
 
     .wb-kpis {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      min-width: 0;
     }
 
     .wb-kpi {
-      background: rgba(16, 42, 67, 0.55);
-      border: 1px solid rgba(125, 224, 212, 0.14);
-      border-radius: 9px;
-      padding: 8px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: rgba(12, 26, 48, 0.72);
+      border: 1px solid var(--border-glass);
+      border-top: 1px solid var(--border-specular);
+      border-radius: 12px;
+      padding: 9px 11px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      min-width: 0;
+    }
+
+    .wb-kpi.kpi-amber {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.13), rgba(12, 26, 48, 0.76));
     }
 
     .wb-kpi-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.65rem;
-      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-secondary);
       text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .wb-kpi-val {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
       font-weight: 700;
       color: var(--aqua);
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-
     .wb-kpi-val.amber { color: var(--amber); }
 
     .wb-footer {
@@ -517,44 +804,81 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      padding-top: 12px;
+      border-top: 1px solid var(--border-glass);
+      min-width: 0;
     }
 
     .wb-eq {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
       color: #CBD5E1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
     }
 
     .wb-launch {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--teal-primary), var(--teal-emerald));
-      color: #fff;
-      font-size: 0.83rem;
-      font-weight: 600;
+      min-height: 38px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #14B8A6, #0D9488);
+      color: #031514;
+      font-size: 0.82rem;
+      font-weight: 700;
       white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 6px 20px rgba(20, 184, 166, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.38);
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
+    .wb-launch:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(45, 212, 191, 0.48); }
 
-    .wb-launch:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(20, 184, 166, 0.4);
+    /* Container Queries for #workbench */
+    @container workbench (max-width: 519px) {
+      .wb-telemetry-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .wb-canvas-wrap {
+        height: 190px;
+      }
+      .wb-kpis {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
 
-    .wb-launch.disabled {
-      background: rgba(148, 163, 184, 0.16);
-      color: var(--text-muted);
-      pointer-events: none;
+    @container workbench (max-width: 459px) {
+      .wb-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .wb-tab:nth-child(2) { border-right: none; }
+      .wb-tab:nth-child(1), .wb-tab:nth-child(2) {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }
+      .wb-url { display: none; }
     }
 
-    /* Sections */
+    @container workbench (max-width: 379px) {
+      .wb-kpis {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .wb-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .wb-launch { width: 100%; }
+    }
+
+    /* ==========================================================================
+       SHARED SECTIONS & BADGES
+       ========================================================================== */
     .section {
-      padding: 46px 0;
+      padding-block: clamp(36px, 4.8vw, 68px);
     }
 
     .section-head {
@@ -562,77 +886,98 @@
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 26px;
+      gap: 14px;
+      margin-bottom: clamp(20px, 2.6vw, 28px);
     }
 
     .section-title {
-      font-size: 1.65rem;
+      font-size: clamp(1.35rem, 1.05rem + 1.1vw, 1.85rem);
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
     }
 
     .section-sub {
-      color: var(--text-muted);
-      font-size: 0.95rem;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
       margin-top: 4px;
     }
 
     .suite-counter {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
       color: var(--aqua);
-      background: rgba(13, 148, 136, 0.14);
-      border: 1px solid var(--border-strong);
-      padding: 6px 12px;
-      border-radius: 999px;
+      background: var(--bg-glass);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px solid var(--border-teal);
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
     }
 
-    /* Interactive Spotlight Solver Cards */
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-live {
+      background: rgba(20, 184, 166, 0.18);
+      color: var(--aqua);
+      border: 1px solid rgba(125, 224, 212, 0.42);
+    }
+    .badge-amber {
+      background: var(--amber-soft);
+      color: #FCD34D;
+      border: 1px solid var(--border-amber);
+    }
+    .badge-plan {
+      background: rgba(148, 163, 184, 0.12);
+      color: #CBD5E1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    /* ==========================================================================
+       3. CORE SCREENING SOLVERS SUITE (#solvers)
+       ========================================================================== */
     .solver-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 18px;
     }
 
     .card {
-      position: relative;
-      background: linear-gradient(180deg, rgba(16, 42, 67, 0.88), rgba(15, 23, 42, 0.96));
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
+      background: var(--bg-glass);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px solid var(--border-glass);
+      border-top: 1px solid var(--border-specular);
+      border-radius: var(--radius-md);
+      padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 16px;
-      overflow: hidden;
-      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+      box-shadow: var(--shadow-glass);
+      min-width: 0;
+      transition: transform 0.25s var(--ease-out), border-color 0.25s ease, box-shadow 0.25s ease;
     }
-
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(20, 184, 166, 0.14), transparent 55%);
-      opacity: 0;
-      transition: opacity 0.25s ease;
-      pointer-events: none;
-    }
-
-    .card:hover::before { opacity: 1; }
-
     .card:hover {
       transform: translateY(-4px);
-      border-color: var(--border-strong);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+      border-color: var(--border-teal);
+      box-shadow: var(--shadow-hover);
     }
-
-    /* Auto-synced spotlight highlight matching the active hero tab */
     .card.is-spotlight {
       border-color: var(--teal-bright);
-      box-shadow:
-        0 0 0 1px rgba(20, 184, 166, 0.45),
-        0 14px 36px rgba(13, 148, 136, 0.22);
+      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.45), 0 18px 44px rgba(20, 184, 166, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.22);
       transform: translateY(-4px);
     }
 
@@ -641,209 +986,299 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    .icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(20, 184, 166, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.32);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
 
     .version-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      letter-spacing: 0.05em;
-    }
-
-    .badge {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.7rem;
       font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 999px;
-      text-transform: uppercase;
+      color: var(--text-secondary);
       letter-spacing: 0.04em;
       white-space: nowrap;
-    }
-
-    .badge-live {
-      background: rgba(13, 148, 136, 0.24);
-      color: var(--aqua);
-      border: 1px solid rgba(125, 224, 212, 0.45);
-    }
-
-    .badge-soon {
-      background: var(--amber-soft);
-      color: var(--amber);
-      border: 1px solid rgba(217, 119, 6, 0.38);
-    }
-
-    .badge-plan {
-      background: rgba(148, 163, 184, 0.12);
-      color: #CBD5E1;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .card h3 {
-      font-size: 1.14rem;
+      font-size: 1.05rem;
       font-weight: 700;
+      line-height: 1.3;
       margin-bottom: 8px;
-      color: var(--text-main);
+      color: var(--text-primary);
     }
 
     .card p {
-      font-size: 0.9rem;
-      color: var(--text-muted);
+      font-size: 0.87rem;
+      color: var(--text-secondary);
       margin-bottom: 14px;
+      line-height: 1.55;
     }
 
-    .spec-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
+    .spec-tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .spec-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.71rem;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
       color: #CBD5E1;
-      background: rgba(8, 18, 36, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(5, 11, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       padding: 4px 8px;
-      border-radius: 6px;
+      border-radius: 7px;
     }
 
     .card-footer {
       padding-top: 13px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      min-width: 0;
     }
 
     .card-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.88rem;
+      gap: 5px;
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--aqua);
       white-space: nowrap;
+      flex-shrink: 0;
       transition: gap 0.2s ease, color 0.2s ease;
     }
+    .card-btn:hover { gap: 9px; color: #ffffff; }
 
-    .card-btn:hover { gap: 10px; color: #ffffff; }
-    .card-btn.disabled { color: var(--text-dim); pointer-events: none; }
-
-    /* Upcoming Projects Pipeline */
-    .upcoming-grid {
+    /* ==========================================================================
+       4. FEATURED TOOLKITS & CONTROL LAB (#toolkits)
+       ========================================================================== */
+    .featured-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--bg-glass);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 2.4vw, 26px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow-glass);
+      min-width: 0;
+      transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
+    }
+    .feature-card:hover { transform: translateY(-4px); }
+
+    .feature-amber {
+      border: 1px solid var(--border-amber);
+      border-top: 1px solid rgba(253, 224, 71, 0.45);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), rgba(12, 26, 48, 0.74));
+    }
+    .feature-amber:hover {
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(245, 158, 11, 0.55), inset 0 1px 0 rgba(253, 224, 71, 0.35);
+    }
+
+    .feature-teal {
+      border: 1px solid var(--border-teal);
+      border-top: 1px solid rgba(125, 224, 212, 0.42);
+      background: linear-gradient(145deg, rgba(20, 184, 166, 0.15), rgba(12, 26, 48, 0.74));
+    }
+    .feature-teal:hover { box-shadow: var(--shadow-hover); }
+
+    .feature-card h3 { font-size: 1.22rem; font-weight: 800; margin-bottom: 8px; }
+    .feature-card p { font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 14px; }
+
+    .cta-amber {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #1A0F00;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .cta-amber:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    /* ==========================================================================
+       5. UPCOMING PHASE 2 ROADMAP (#upcoming)
+       ========================================================================== */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
     }
 
     .pipeline-card {
-      position: relative;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px dashed rgba(125, 224, 212, 0.25);
-      border-radius: var(--radius);
+      background: rgba(10, 19, 36, 0.6);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px dashed rgba(125, 224, 212, 0.26);
+      border-radius: var(--radius-md);
       padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
-      overflow: hidden;
+      gap: 14px;
+      min-width: 0;
       transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
     }
-
     .pipeline-card:hover {
-      border-color: var(--border-strong);
-      background: rgba(16, 42, 67, 0.76);
+      border-color: var(--border-teal);
+      background: rgba(12, 26, 48, 0.76);
       transform: translateY(-2px);
     }
-
-    .pipeline-card h3 {
-      font-size: 1.03rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
-
-    .pipeline-card p {
-      font-size: 0.87rem;
-      color: var(--text-muted);
-    }
-
+    .pipeline-card h3 { font-size: 1.04rem; font-weight: 700; margin-bottom: 6px; }
+    .pipeline-card p { font-size: 0.88rem; color: var(--text-secondary); }
     .pipeline-meta {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
       color: var(--text-dim);
       padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* Ecosystem Band */
+    /* ==========================================================================
+       6. PUBLICATION & COMMUNITY ECOSYSTEM (#publication)
+       ========================================================================== */
     .ecosystem-box {
-      background: linear-gradient(135deg, rgba(16, 42, 67, 0.92), rgba(13, 148, 136, 0.15));
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 30px;
+      background: linear-gradient(135deg, rgba(12, 26, 48, 0.78), rgba(20, 184, 166, 0.14));
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px solid var(--border-specular);
+      border-radius: var(--radius-lg);
+      padding: clamp(22px, 3vw, 34px);
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 28px;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: clamp(22px, 3vw, 32px);
       align-items: center;
+      box-shadow: var(--shadow-glass);
     }
 
-    .ecosystem-box h2 { font-size: 1.45rem; margin-bottom: 10px; }
-    .ecosystem-box p { color: var(--text-muted); font-size: 0.95rem; }
+    .ecosystem-copy { min-width: 0; }
+    .ecosystem-box h2 { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.65rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .ecosystem-box p { color: var(--text-secondary); font-size: 0.94rem; }
+
+    .social-follow-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .social-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      background: rgba(5, 11, 22, 0.74);
+      border: 1px solid var(--border-specular);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+    .social-pill:hover {
+      border-color: var(--teal-bright);
+      background: rgba(20, 184, 166, 0.16);
+      transform: translateY(-2px);
+    }
 
     .track-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-width: 0;
     }
 
     .track-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 16px;
+      min-height: 48px;
       padding: 12px 16px;
-      border-radius: 10px;
-      background: rgba(8, 18, 36, 0.8);
-      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(5, 11, 22, 0.74);
+      border: 1px solid var(--border-glass);
       font-size: 0.91rem;
       font-weight: 600;
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      min-width: 0;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
     }
-
     .track-item:hover {
       border-color: var(--teal-bright);
+      background: rgba(20, 184, 166, 0.12);
       transform: translateX(4px);
     }
-
-    .track-item span {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
+    .track-title {
+      min-width: 0;
+      line-height: 1.3;
+    }
+    .track-meta {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
       color: var(--aqua);
       font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .disclaimer {
-      margin-top: 14px;
-      padding: 15px 18px;
-      border-radius: 10px;
-      background: var(--amber-soft);
-      border: 1px solid rgba(217, 119, 6, 0.35);
+      margin-top: 16px;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background: rgba(245, 158, 11, 0.1);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(245, 158, 11, 0.34);
       color: #FDE68A;
       font-size: 0.85rem;
     }
-
     .disclaimer strong { color: #FBBF24; }
 
+    /* ==========================================================================
+       7. FOOTER
+       ========================================================================== */
     footer {
-      margin-top: 40px;
-      border-top: 1px solid var(--border);
-      padding: 26px 0 38px;
-      color: var(--text-muted);
+      margin-top: 24px;
+      border-top: 1px solid var(--border-glass);
+      background: rgba(5, 11, 22, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 28px 0 calc(34px + env(safe-area-inset-bottom, 0px));
+      color: var(--text-secondary);
       font-size: 0.86rem;
+      position: relative;
+      z-index: 2;
     }
 
     .footer-inner {
@@ -855,68 +1290,304 @@
     }
 
     .tagline {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       color: var(--aqua);
-      font-size: 0.83rem;
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+
+    .privacy-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-glass);
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
     }
 
     .footer-links {
       display: flex;
-      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-weight: 500;
+    }
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s ease;
+    }
+    .footer-links a:hover { color: var(--aqua); }
+
+    /* ==========================================================================
+       8. FIXED ⌘K LIQUID GLASS COMMAND PALETTE (MODAL ONLY)
+       ========================================================================== */
+    .cmd-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(3, 7, 16, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      height: 100dvh;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .cmd-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
-    .footer-links a:hover { color: var(--text-main); }
-
-    @media (max-width: 960px) {
-      .hero-split { grid-template-columns: 1fr; }
-      .ecosystem-box { grid-template-columns: 1fr; padding: 24px; }
+    .cmd-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: calc(100dvh - 48px);
+      display: flex;
+      flex-direction: column;
+      background: rgba(9, 19, 36, 0.96);
+      border: 1px solid var(--border-specular);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 36px 96px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
 
-    @media (max-width: 640px) {
-      .nav-links a:not(.nav-cta) { display: none; }
-      .wb-tabs { grid-template-columns: repeat(2, 1fr); }
-      .wb-kpis { grid-template-columns: 1fr; }
-      .wb-url { display: none; }
+    .cmd-input-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-glass);
+      flex-shrink: 0;
+    }
+
+    .cmd-input {
+      width: 100%;
+      background: none;
+      border: none;
+      outline: none;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      color: var(--text-primary);
+    }
+
+    .cmd-list {
+      overflow-y: auto;
+      padding: 8px;
+      flex: 1;
+    }
+
+    .cmd-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      text-align: left;
+      transition: background 0.16s ease;
+    }
+    .cmd-item:hover, .cmd-item.is-selected {
+      background: rgba(20, 184, 166, 0.2);
+    }
+    .cmd-cat {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--aqua);
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       MULTI-TIER DEVICE BREAKPOINTS
+       ========================================================================== */
+
+    /* Tier 2: Standard Laptop & Landscape Tablet (1024px – 1219px) */
+    @media (max-width: 1219px) {
+      .solver-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .nav-capsule a {
+        padding: 6px 10px;
+        font-size: 0.82rem;
+      }
+    }
+
+    /* Tier 3: Portrait Tablet (640px – 1023px) */
+    @media (max-width: 1023px) {
+      .nav-capsule,
+      .icon-pill {
+        display: none;
+      }
+      .mobile-toggle {
+        display: inline-flex;
+      }
+      .hero-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .roadmap-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .roadmap-grid .pipeline-card:last-child {
+        grid-column: 1 / -1;
+      }
+      .ecosystem-box {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 767px) {
+      .featured-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Tier 4: Mobile Phones (320px – 639px) */
+    @media (max-width: 639px) {
+      .nav-cta {
+        display: none;
+      }
+      .freq-pill {
+        padding: 5px 9px;
+        font-size: 0.66rem;
+      }
+      .cmd-btn {
+        min-height: 36px;
+        padding: 6px 10px;
+      }
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .hero-actions a {
+        width: 100%;
+      }
+      .solver-grid,
+      .roadmap-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .roadmap-grid .pipeline-card:last-child {
+        grid-column: auto;
+      }
+      .wb-active-chip {
+        display: none;
+      }
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
+      }
+      .footer-links {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .brand-ver { display: none; }
+      .freq-pill { display: none; }
+    }
+
+    /* Accessibility: Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
 <body>
+  <!-- Ambient Volumetric Glow Orbs -->
+  <div class="ambient-orb orb-1" aria-hidden="true"></div>
+  <div class="ambient-orb orb-2" aria-hidden="true"></div>
+  <div class="ambient-orb orb-3" aria-hidden="true"></div>
 
-  <!-- Navigation -->
-  <header class="navbar">
-    <div class="container nav-inner">
+  <!-- 1. Floating Liquid Glass Top Navbar -->
+  <div class="nav-wrap">
+    <header class="nav-island" role="banner">
       <a href="./" class="brand">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F8FAFC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F8FAFC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 12c2.2-6 4.4-6 6.6 0s4.4 6 6.6 0 4.4-6 6.8 0" />
-            <circle cx="12" cy="12" r="9.5" stroke="#7DE0D4" stroke-opacity="0.55" stroke-width="1.4" />
+            <circle cx="12" cy="12" r="9.5" stroke="#7DE0D4" stroke-opacity="0.55" stroke-width="1.3" />
           </svg>
         </span>
-        <span>AIR <span class="brand-divider">|</span> <span class="brand-sub">GridLab</span></span>
+        <span class="brand-text">
+          <span class="brand-title">AIR <span class="brand-divider">|</span> <span class="brand-sub">GridLab</span></span>
+          <span class="brand-ver">CONTROL ROOM v2.7</span>
+        </span>
       </a>
 
-      <nav class="nav-links" aria-label="Primary Navigation">
+      <nav class="nav-capsule" aria-label="Primary Navigation">
         <a href="#solvers">Solvers</a>
-        <a href="#upcoming">Upcoming</a>
-        <a href="#publication">AIR Publication</a>
-        <a href="https://www.linkedin.com/company/airforpulse/" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a href="https://airpulse.substack.com" target="_blank" rel="noopener" class="nav-cta">Read on Substack ↗</a>
+        <a href="#toolkits">Toolkits</a>
+        <a href="#upcoming">Roadmap</a>
+        <a href="#publication">Publication</a>
       </nav>
-    </div>
-  </header>
+
+      <div class="nav-right">
+        <div class="freq-pill tabular" aria-label="Simulated Grid Frequency">
+          <span class="pulse-green" aria-hidden="true"></span>
+          <span id="liveFreqText">50.004 Hz SYNC</span>
+        </div>
+        <button type="button" id="cmdTrigger" class="cmd-btn" title="Quick Command Palette (⌘K)">&#8984;K</button>
+        <a href="https://www.linkedin.com/company/airforpulse/" target="_blank" rel="noopener" class="icon-pill" aria-label="AIR on LinkedIn" title="LinkedIn — AIR | Power Engineering">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+          </svg>
+        </a>
+        <a href="https://x.com/airforpulse" target="_blank" rel="noopener" class="icon-pill" aria-label="AIR on X (@airforpulse)" title="X (@airforpulse)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </a>
+        <a href="https://airpulse.substack.com" target="_blank" rel="noopener" class="nav-cta">Substack ↗</a>
+        <button type="button" id="mobileBtn" class="mobile-toggle" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="8" x2="20" y2="8"></line>
+            <line x1="4" y1="16" x2="20" y2="16"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <!-- Mobile / Tablet Navigation Drawer -->
+  <nav id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation">
+    <a href="#solvers"><span>Core Solvers (4 Live)</span><span class="mono" style="font-size:0.74rem;color:var(--aqua);">01–04</span></a>
+    <a href="#toolkits"><span>Toolkits &amp; Control Lab</span><span class="mono" style="font-size:0.74rem;color:var(--amber);">€29 / LAB</span></a>
+    <a href="#upcoming"><span>Phase 2 Roadmap</span><span class="mono" style="font-size:0.74rem;color:var(--text-secondary);">05–07</span></a>
+    <a href="#publication"><span>AIR Publication</span><span class="mono" style="font-size:0.74rem;color:var(--text-secondary);">TRACKS</span></a>
+    <a href="https://x.com/airforpulse" target="_blank" rel="noopener"><span>X (@airforpulse)</span><span>↗</span></a>
+    <a href="https://www.linkedin.com/company/airforpulse/" target="_blank" rel="noopener"><span>LinkedIn</span><span>↗</span></a>
+    <a href="https://airpulse.substack.com" target="_blank" rel="noopener" style="color:var(--aqua);font-weight:700;"><span>Read on Substack</span><span>↗</span></a>
+  </nav>
 
   <main>
-    <!-- Interactive Split Hero + Auto-Rotating Workbench -->
+    <!-- 2. Split Hero + Container-Queried Control Room Workbench -->
     <section class="hero">
       <div class="container hero-split">
-        <!-- Left Copy -->
-        <div>
+        <div class="hero-copy">
           <div class="eyebrow">
-            <span class="pulse-dot"></span>
-            4 Live Solvers • 100% Client-Side • MATLAB Verified
+            <span class="pulse-teal" aria-hidden="true"></span>
+            <span>CONTROL ROOM WORKBENCH // 4 LIVE SOLVERS • CLIENT-SIDE</span>
           </div>
           <h1>
-            Interactive <span>power systems</span> screening workbench.
+            Interactive
+            <span>Power Systems Workbench.</span>
           </h1>
           <p class="hero-desc">
             Zero-install browser solvers built for grid engineers, renewable developers, and electrical engineering students. Run transparent 5-minute physics sanity checks before opening heavy enterprise suites.
@@ -924,7 +1595,7 @@
 
           <div class="hero-actions">
             <a href="#solvers" class="btn-primary">Open Solvers Suite (4 Live) ↓</a>
-            <a href="./solvers/bess-colocation/" class="btn-secondary">Try Latest: BESS Sizer →</a>
+            <a href="./solvers/bess-colocation/" class="btn-glass">Try Latest: BESS Sizer →</a>
           </div>
 
           <div class="mini-pillars">
@@ -934,12 +1605,17 @@
           </div>
         </div>
 
-        <!-- Right Live Auto-Rotating Workbench -->
+        <!-- Control Room Liquid Glass Simulator Window -->
         <div class="workbench" id="workbench" aria-label="Interactive Solver Preview Workbench">
           <div class="wb-topbar">
-            <div class="wb-dots"><i></i><i></i><i></i></div>
-            <div class="wb-url" id="wbUrl">gridlab://solvers/frequency-rocof/</div>
-            <button type="button" class="wb-cycle-btn" id="cycleToggle">● Auto-Cycle: ON</button>
+            <div class="wb-left-bar">
+              <div class="wb-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="wb-url" id="wbUrl">gridlab://solvers/frequency-rocof/</div>
+            </div>
+            <div class="wb-right-bar">
+              <span class="wb-active-chip tabular">SOLVER ACTIVE [50.00 Hz]</span>
+              <button type="button" class="wb-cycle-btn" id="cycleToggle">● Auto-Cycle: ON</button>
+            </div>
           </div>
 
           <div class="wb-tabs" role="tablist">
@@ -967,19 +1643,20 @@
 
           <div class="wb-stage">
             <div class="wb-meta-row">
-              <div>
+              <div class="wb-meta-text">
                 <div class="wb-title" id="wbTitle">Frequency, Inertia &amp; RoCoF Sandbox</div>
-                <div class="wb-subtitle" id="wbSub">RK4 swing equation • 50/60 Hz trip dynamics &amp; UFLS stages</div>
+                <div class="wb-subtitle" id="wbSub">RK4 swing equation • 50/60 Hz trip dynamics &amp; UFLS relay screening</div>
               </div>
               <span class="badge badge-live" id="wbBadge">● V1 • LIVE</span>
             </div>
 
-            <div class="wb-canvas-wrap">
-              <canvas id="wbCanvas"></canvas>
-              <span class="wb-canvas-tag" id="wbCanvasTag">LIVE WAVEFORM PREVIEW</span>
+            <div class="wb-telemetry-split">
+              <div class="wb-canvas-wrap" id="wbCanvasWrap">
+                <canvas id="wbCanvas" aria-label="Live solver physics waveform preview"></canvas>
+                <span class="wb-canvas-tag" id="wbCanvasTag">50 Hz CONTINGENCY TRACE</span>
+              </div>
+              <div class="wb-kpis" id="wbKpis"></div>
             </div>
-
-            <div class="wb-kpis" id="wbKpis"></div>
 
             <div class="wb-footer">
               <span class="wb-eq" id="wbEq">2H/f₀ · df/dt = ΔP_m − ΔP_e − D·Δf</span>
@@ -990,28 +1667,34 @@
       </div>
     </section>
 
-    <!-- Core Solvers Directory (Synced with Auto-Rotating Tabs) -->
+    <!-- 3. Core Screening Solvers Suite (#solvers) -->
     <section id="solvers" class="section">
       <div class="container">
         <div class="section-head">
           <div>
             <h2 class="section-title">Core Screening Solvers Suite</h2>
-            <p class="section-sub">Click any live solver to launch, or hover to sync with the preview workbench above.</p>
+            <p class="section-sub">Click any live solver to launch, or hover a card to sync with the control room preview above.</p>
           </div>
           <span class="suite-counter">● 4 LIVE • FULL SUITE</span>
         </div>
 
         <div class="solver-grid">
-          <!-- Solver V1 -->
-          <article class="card is-spotlight" data-solver-card="0">
+          <!-- Solver 01 -->
+          <article class="card glass-sheen is-spotlight" data-solver-card="0">
             <div>
               <div class="card-top">
-                <span class="version-tag">SOLVER 01 • DYNAMICS</span>
-                <span class="badge badge-live">● V1 • LIVE</span>
+                <span class="version-tag">SOLVER 01</span>
+                <span class="badge badge-live">● V1 LIVE</span>
+              </div>
+              <div class="icon-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 8h4l3 10 4-6 3 2h6" />
+                  <line x1="2" y1="19" x2="22" y2="19" stroke="#F59E0B" stroke-dasharray="3 3" stroke-width="1.4" />
+                </svg>
               </div>
               <h3>Frequency, Inertia &amp; RoCoF Sandbox</h3>
               <p>
-                Simulate a sudden generator trip on a 50 Hz or 60 Hz grid. Tune inertia (H), contingency size (&Delta;P), damping, and governor droop to inspect frequency nadir, RoCoF, and UFLS relay trips in real time.
+                Simulate a sudden generator trip on a 50 Hz or 60 Hz grid. Tune inertia (H), contingency (&Delta;P), damping, and governor droop to inspect nadir, RoCoF, and UFLS trips.
               </p>
               <div class="spec-tags">
                 <span class="spec-tag">Swing Equation (RK4)</span>
@@ -1020,17 +1703,25 @@
               </div>
             </div>
             <div class="card-footer">
-              <a href="https://airpulse.substack.com/s/from-scratch" target="_blank" rel="noopener" class="version-tag">Tie-in: From Scratch ↗</a>
+              <a href="https://airpulse.substack.com/s/from-scratch" target="_blank" rel="noopener" class="version-tag">From Scratch ↗</a>
               <a href="./solvers/frequency-rocof/" class="card-btn">Open Solver →</a>
             </div>
           </article>
 
-          <!-- Solver V2 -->
-          <article class="card" data-solver-card="1">
+          <!-- Solver 02 -->
+          <article class="card glass-sheen" data-solver-card="1">
             <div>
               <div class="card-top">
-                <span class="version-tag">SOLVER 02 • FAULTS &amp; BASES</span>
-                <span class="badge badge-live">● V2 • LIVE</span>
+                <span class="version-tag">SOLVER 02</span>
+                <span class="badge badge-live">● V2 LIVE</span>
+              </div>
+              <div class="icon-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round">
+                  <line x1="12" y1="12" x2="12" y2="3" />
+                  <line x1="12" y1="12" x2="20" y2="17" />
+                  <line x1="12" y1="12" x2="4" y2="17" />
+                  <circle cx="12" cy="12" r="2.2" fill="#F59E0B" stroke="none" />
+                </svg>
               </div>
               <h3>Per-Unit &amp; IEC 60909 Fault Calculator</h3>
               <p>
@@ -1043,21 +1734,27 @@
               </div>
             </div>
             <div class="card-footer">
-              <a href="https://airpulse.substack.com/s/air-matlab" target="_blank" rel="noopener" class="version-tag">Tie-in: AIR MATLAB ↗</a>
+              <a href="https://airpulse.substack.com/s/air-matlab" target="_blank" rel="noopener" class="version-tag">AIR MATLAB ↗</a>
               <a href="./solvers/pu-iec60909/" class="card-btn">Open Solver →</a>
             </div>
           </article>
 
-          <!-- Solver V3 -->
-          <article class="card" data-solver-card="2">
+          <!-- Solver 03 -->
+          <article class="card glass-sheen" data-solver-card="2">
             <div>
               <div class="card-top">
-                <span class="version-tag">SOLVER 03 • WEAK GRIDS</span>
-                <span class="badge badge-live">● V3 • LIVE</span>
+                <span class="version-tag">SOLVER 03</span>
+                <span class="badge badge-live">● V3 LIVE</span>
+              </div>
+              <div class="icon-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round">
+                  <path d="M4 6c8 0 15 1.5 15 5.5S11 18 5 19" />
+                  <circle cx="19" cy="11.5" r="2.2" fill="#F59E0B" stroke="none" />
+                </svg>
               </div>
               <h3>Weak-Grid &amp; IBR Screening (SCR / WSCR)</h3>
               <p>
-                Screen inverter-based renewable plants for Short-Circuit Ratio (SCR), Weighted SCR, exact POI voltage rise, and P–V nose-curve margin—flagging early when GFM or a SynCon is needed.
+                Screen inverter-based renewable plants for Short-Circuit Ratio (SCR), Weighted SCR, exact POI voltage rise, and P–V nose-curve margin—flagging GFM or SynCon needs early.
               </p>
               <div class="spec-tags">
                 <span class="spec-tag">SCR &amp; WSCR</span>
@@ -1066,17 +1763,26 @@
               </div>
             </div>
             <div class="card-footer">
-              <a href="https://airpulse.substack.com/s/global-power-brief" target="_blank" rel="noopener" class="version-tag">Tie-in: Global Power Brief ↗</a>
+              <a href="https://airpulse.substack.com/s/global-power-brief" target="_blank" rel="noopener" class="version-tag">Global Power Brief ↗</a>
               <a href="./solvers/weak-grid-scr/" class="card-btn">Open Solver →</a>
             </div>
           </article>
 
-          <!-- Solver V4 -->
-          <article class="card" data-solver-card="3">
+          <!-- Solver 04 -->
+          <article class="card glass-sheen" data-solver-card="3">
             <div>
               <div class="card-top">
-                <span class="version-tag">SOLVER 04 • STORAGE</span>
-                <span class="badge badge-live">● V4 • LIVE</span>
+                <span class="version-tag">SOLVER 04</span>
+                <span class="badge badge-live">● V4 LIVE</span>
+              </div>
+              <div class="icon-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="7" width="16" height="10" rx="2" />
+                  <line x1="21" y1="10" x2="21" y2="14" />
+                  <line x1="7" y1="10" x2="7" y2="14" />
+                  <line x1="11" y1="10" x2="11" y2="14" />
+                  <line x1="15" y1="10" x2="15" y2="14" stroke="#F59E0B" />
+                </svg>
               </div>
               <h3>BESS &amp; Co-Location Sizer</h3>
               <p>
@@ -1089,7 +1795,7 @@
               </div>
             </div>
             <div class="card-footer">
-              <a href="https://airpulse.substack.com/s/air-matlab" target="_blank" rel="noopener" class="version-tag">Tie-in: AIR MATLAB Day 7 ↗</a>
+              <a href="https://airpulse.substack.com/s/air-matlab" target="_blank" rel="noopener" class="version-tag">AIR MATLAB Day 7 ↗</a>
               <a href="./solvers/bess-colocation/" class="card-btn">Open Solver →</a>
             </div>
           </article>
@@ -1097,34 +1803,70 @@
       </div>
     </section>
 
-    <!-- Upcoming Projects & Phase 2 Pipeline -->
+    <!-- 4. Featured Toolkits & Control Lab (#toolkits) -->
+    <section id="toolkits" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Featured Toolkits &amp; Control Lab</h2>
+            <p class="section-sub">Verified desktop MATLAB scripts and interactive multi-controller dynamics sandbox.</p>
+          </div>
+        </div>
+
+        <div class="featured-row">
+          <article class="feature-card feature-amber glass-sheen">
+            <div>
+              <div class="card-top">
+                <span class="version-tag" style="color:#FDE68A;">TOOLKIT • MATLAB</span>
+                <span class="badge badge-amber">● V1.0 • AVAILABLE</span>
+              </div>
+              <h3>AIR MATLAB Verification Packs</h3>
+              <p>
+                Clean, documented, benchmarked <code>.m</code> engineering scripts behind Solvers 01–04—covering RK4 frequency swing, IEC 60909 faults, P–V nose curves, and 24-hour BESS dispatch. Zero paid toolboxes required.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span class="version-tag">4 Scripts • Base MATLAB (R2019b+)</span>
+              <a href="https://gururishi.gumroad.com/l/air-matlab-pack-v1" target="_blank" rel="noopener" class="cta-amber">Get Pack (€29) →</a>
+            </div>
+          </article>
+
+          <article class="feature-card feature-teal glass-sheen">
+            <div>
+              <div class="card-top">
+                <span class="version-tag" style="color:var(--aqua);">AIR CONTROL LAB • BONUS</span>
+                <span class="badge badge-live">● LIVE</span>
+              </div>
+              <h3>Drone Control Engineering Simulator</h3>
+              <p>
+                Interactive 2.5D X-quadcopter attitude &amp; stability sandbox featuring 5 live controllers: Standard PID, Cascaded PID, LQR (real-time CARE), Sliding Mode (SMC), and Receding-Horizon MPC.
+              </p>
+              <div class="spec-tags">
+                <span class="spec-tag">PID / LQR / SMC / MPC</span>
+                <span class="spec-tag">RK4 Physics</span>
+                <span class="spec-tag">CSV Export</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="version-tag">5 Control Cases • RK4</span>
+              <a href="./solvers/drone-control/" class="card-btn">Launch Lab →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Upcoming Phase 2 Roadmap (#upcoming) -->
     <section id="upcoming" class="section">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2 class="section-title">Upcoming Projects &amp; Roadmap</h2>
-            <p class="section-sub">Phase 2 browser utilities and downloadable engineering toolkits in active planning.</p>
+            <h2 class="section-title">Upcoming Phase 2 Roadmap</h2>
+            <p class="section-sub">Next-generation browser screening utilities in active engineering development.</p>
           </div>
         </div>
 
-        <div class="upcoming-grid">
-          <article class="pipeline-card">
-            <div>
-              <div class="card-top">
-                <span class="version-tag">TOOLKIT • MATLAB</span>
-                <span class="badge badge-live">● v1.0 • AVAILABLE</span>
-              </div>
-              <h3>AIR MATLAB Verification Packs</h3>
-              <p>
-                Clean, documented, benchmarked <code>.m</code> engineering scripts behind Solvers 01–04—covering RK4 frequency swing, IEC 60909 faults, P–V nose curves, and 24-hour BESS dispatch.
-              </p>
-            </div>
-            <div class="card-footer">
-  <span class="version-tag">4 Scripts • Base MATLAB</span>
-  <a href="https://gururishi.gumroad.com/l/air-matlab-pack-v1" target="_blank" rel="noopener" class="card-btn">Get Pack (€29) →</a>
-</div>
-          </article>
-
+        <div class="roadmap-grid">
           <article class="pipeline-card">
             <div>
               <div class="card-top">
@@ -1166,46 +1908,47 @@
             </div>
             <div class="pipeline-meta">IEC 60255 Curves • Protection Grading</div>
           </article>
-          <article class="pipeline-card">
-            <div>
-              <div class="card-top">
-                <span class="version-tag">AIR CONTROL LAB • BONUS</span>
-                <span class="badge badge-live">● LIVE</span>
-              </div>
-              <h3>Drone Control Engineering Simulator</h3>
-              <p>
-                Interactive 2.5D X-quadcopter attitude &amp; stability sandbox featuring 5 live controllers: Standard PID, Cascaded PID, LQR (real-time CARE), Sliding Mode (SMC), and Receding-Horizon MPC.
-              </p>
-            </div>
-            <div class="card-footer">
-              <span class="version-tag">5 Control Cases • RK4</span>
-              <a href="./solvers/drone-control/" class="card-btn">Launch Lab →</a>
-            </div>
-          </article>
         </div>
       </div>
     </section>
 
-    <!-- Publication Ecosystem -->
+    <!-- 6. Publication & Community Ecosystem (#publication) -->
     <section id="publication" class="section">
       <div class="container">
-        <div class="ecosystem-box">
-          <div>
+        <div class="ecosystem-box glass-sheen">
+          <div class="ecosystem-copy">
             <h2>Read the physics. Simulate the grid.</h2>
             <p>
               AIR GridLab is the interactive engineering companion to <strong>AIR | Power Engineering</strong>—an independent technical publication bridging academic power-systems theory with real-world grid operations, without PR spin.
             </p>
+            <div class="social-follow-row">
+              <a href="https://x.com/airforpulse" target="_blank" rel="noopener" class="social-pill">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+                <span>Follow on X (@airforpulse) ↗</span>
+              </a>
+              <a href="https://www.linkedin.com/company/airforpulse/" target="_blank" rel="noopener" class="social-pill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+                </svg>
+                <span>LinkedIn ↗</span>
+              </a>
+            </div>
           </div>
 
           <div class="track-list">
             <a href="https://airpulse.substack.com/s/global-power-brief" target="_blank" rel="noopener" class="track-item">
-              Global Power Brief <span>Daily Grid News ↗</span>
+              <span class="track-title">Global Power Brief</span>
+              <span class="track-meta">Daily Grid News ↗</span>
             </a>
             <a href="https://airpulse.substack.com/s/air-matlab" target="_blank" rel="noopener" class="track-item">
-              AIR MATLAB <span>Engineering Code ↗</span>
+              <span class="track-title">AIR MATLAB</span>
+              <span class="track-meta">Engineering Code ↗</span>
             </a>
             <a href="https://airpulse.substack.com/s/from-scratch" target="_blank" rel="noopener" class="track-item">
-              Power Engineering from Scratch <span>Fundamentals ↗</span>
+              <span class="track-title">Power Engineering from Scratch</span>
+              <span class="track-meta">Fundamentals ↗</span>
             </a>
           </div>
         </div>
@@ -1217,392 +1960,511 @@
     </section>
   </main>
 
-  <!-- Footer -->
+  <!-- 7. Footer -->
   <footer>
     <div class="container footer-inner">
       <div>
         <strong>AIR | Power Engineering</strong>
         <div class="tagline">Learn. Simulate. Analyse. Engineer.</div>
       </div>
+      <div class="privacy-pill">100% Client-Side Math • Your Grid Parameters Never Leave Your Browser</div>
       <div class="footer-links">
         <a href="https://airpulse.substack.com" target="_blank" rel="noopener">Substack</a>
         <a href="https://www.linkedin.com/company/airforpulse/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/airforpulse" target="_blank" rel="noopener" aria-label="AIR on X (@airforpulse)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          <span>X (@airforpulse)</span>
+        </a>
         <a href="https://github.com/gururishi369-ai/air-gridlab" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </footer>
 
+  <!-- 8. Fixed ⌘K Liquid Glass Command Palette Modal -->
+  <div id="cmdOverlay" class="cmd-overlay" role="dialog" aria-modal="true" aria-label="Quick Command Palette" aria-hidden="true">
+    <div class="cmd-box">
+      <div class="cmd-input-row">
+        <span class="mono" style="color:var(--aqua);font-size:0.84rem;">&#8984;K</span>
+        <input type="text" id="cmdInput" class="cmd-input" placeholder="Jump to solvers, Drone Lab, MATLAB Pack, or Substack..." autocomplete="off" />
+        <button type="button" id="cmdClose" class="mono" style="font-size:0.72rem;color:var(--text-secondary);">ESC</button>
+      </div>
+      <div id="cmdList" class="cmd-list"></div>
+    </div>
+  </div>
+
   <script>
-    const SOLVERS = [
-      {
-        url: 'gridlab://solvers/frequency-rocof/',
-        title: 'Frequency, Inertia & RoCoF Sandbox',
-        sub: 'RK4 swing equation • 50/60 Hz trip dynamics & UFLS relay screening',
-        badge: '● V1 • LIVE',
-        badgeClass: 'badge-live',
-        canvasTag: '50 Hz CONTINGENCY TRACE',
-        eq: '2H/f₀ · df/dt = ΔP_m − ΔP_e − D·Δf',
-        href: './solvers/frequency-rocof/',
-        live: true,
-        kpis: [
-          { label: 'Nadir (Sample)', val: '49.52 Hz', cls: '' },
-          { label: 'Initial RoCoF', val: '-0.38 Hz/s', cls: 'amber' },
-          { label: 'UFLS Status', val: 'SAFE (>49.0)', cls: '' }
-        ]
-      },
-      {
-        url: 'gridlab://solvers/pu-iec60909/',
-        title: 'Per-Unit & IEC 60909 Fault Calculator',
-        sub: '33 kV collector preset • Transformer K_T, Method B κ & peak making i_p',
-        badge: '● V2 • LIVE',
-        badgeClass: 'badge-live',
-        canvasTag: '5-CYCLE ASYMMETRICAL i(t)',
-        eq: 'I″_k = c·U_n / (√3·|Z_k|)  |  i_p = κ·√2·I″_k',
-        href: './solvers/pu-iec60909/',
-        live: true,
-        kpis: [
-          { label: 'Symmetrical I″k', val: '9.954 kA', cls: '' },
-          { label: 'IEC Peak i_p', val: '22.995 kA', cls: 'amber' },
-          { label: 'Breaker Class', val: '16 kA (62%)', cls: '' }
-        ]
-      },
-      {
-        url: 'gridlab://solvers/weak-grid-scr/',
-        title: 'Weak-Grid & IBR Screening (SCR / WSCR)',
-        sub: '132 kV solar pocket • ERCOT WSCR, exact POI voltage & P–V nose margin',
-        badge: '● V3 • LIVE',
-        badgeClass: 'badge-live',
-        canvasTag: 'P–V STABILITY NOSE CURVES',
-        eq: 'WSCR = Σ(S_sc,i·P_i) / (ΣP_i)²',
-        href: './solvers/weak-grid-scr/',
-        live: true,
-        kpis: [
-          { label: 'Single SCR', val: '2.25', cls: '' },
-          { label: 'ERCOT WSCR', val: '1.25 (WEAK)', cls: 'amber' },
-          { label: 'Nose Limit P_max', val: '279.9 MW', cls: '' }
-        ]
-      },
-      {
-        url: 'gridlab://solvers/bess-colocation/',
-        title: 'BESS & Co-Location Sizer',
-        sub: '24-hour SoC envelope • POI export cap & solar curtailment recovery',
-        badge: '● V4 • LIVE',
-        badgeClass: 'badge-live',
-        canvasTag: '24-H SOC & CURTAILMENT PREVIEW',
-        eq: 'SoC(t+1) = SoC(t) + (η_c·P_ch − P_dis/η_d) / E_cap',
-        href: './solvers/bess-colocation/',
-        live: true,
-        kpis: [
-          { label: 'Duration Target', val: '4.0 Hours', cls: '' },
-          { label: 'SoC Window', val: '10% – 90%', cls: '' },
-          { label: 'Dispatch EFC', val: '1.14 EFC', cls: '' }
-        ]
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. SIMULATED LIVE 50.000 Hz GRID TELEMETRY MICRO-DRIFT
+         ---------------------------------------------------------------------- */
+      const liveFreqEl = document.getElementById('liveFreqText');
+      setInterval(() => {
+        const freq = (49.992 + Math.random() * 0.022).toFixed(3);
+        if (liveFreqEl) liveFreqEl.textContent = `${freq} Hz SYNC`;
+      }, 900);
+
+      /* ----------------------------------------------------------------------
+         2. MOBILE / TABLET DRAWER
+         ---------------------------------------------------------------------- */
+      const mobileBtn = document.getElementById('mobileBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      function closeDrawer() {
+        mobileDrawer.classList.remove('open');
+        mobileBtn.setAttribute('aria-expanded', 'false');
       }
-    ];
+      mobileBtn.addEventListener('click', () => {
+        const open = !mobileDrawer.classList.contains('open');
+        mobileDrawer.classList.toggle('open', open);
+        mobileBtn.setAttribute('aria-expanded', String(open));
+      });
+      mobileDrawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
 
-    let activeIdx = 0;
-    let autoPlay = true;
-    let isHovered = false;
-    let timer = null;
-    let animPhase = 0;
-    const INTERVAL_MS = 4500;
-
-    const tabs = document.querySelectorAll('.wb-tab');
-    const cards = document.querySelectorAll('[data-solver-card]');
-    const wbEl = document.getElementById('workbench');
-    const toggleBtn = document.getElementById('cycleToggle');
-    const canvas = document.getElementById('wbCanvas');
-    const ctx = canvas.getContext('2d');
-
-    function setSolver(idx) {
-      activeIdx = idx;
-      const s = SOLVERS[idx];
-
-      document.getElementById('wbUrl').textContent = s.url;
-      document.getElementById('wbTitle').textContent = s.title;
-      document.getElementById('wbSub').textContent = s.sub;
-      document.getElementById('wbCanvasTag').textContent = s.canvasTag;
-      document.getElementById('wbEq').textContent = s.eq;
-
-      const badge = document.getElementById('wbBadge');
-      badge.textContent = s.badge;
-      badge.className = 'badge ' + s.badgeClass;
-
-      const launch = document.getElementById('wbLaunch');
-      launch.href = s.href;
-      if (s.live) {
-        launch.textContent = 'Launch Solver →';
-        launch.classList.remove('disabled');
-      } else {
-        launch.textContent = 'Coming Next';
-        launch.classList.add('disabled');
-      }
-
-      document.getElementById('wbKpis').innerHTML = s.kpis.map((k) => `
-        <div class="wb-kpi">
-          <div class="wb-kpi-label">${k.label}</div>
-          <div class="wb-kpi-val ${k.cls}">${k.val}</div>
-        </div>
-      `).join('');
-
-      tabs.forEach((tab, i) => {
-        const bar = tab.querySelector('.wb-progress');
-        tab.classList.toggle('active', i === idx);
-        bar.classList.remove('running', 'paused-bar');
-        void bar.offsetWidth; // restart CSS progress bar
-        if (i === idx) {
-          bar.classList.add(autoPlay && !isHovered ? 'running' : 'paused-bar');
+      /* ----------------------------------------------------------------------
+         3. AUTO-ROTATING CONTROL ROOM WORKBENCH (4 SOLVERS)
+         ---------------------------------------------------------------------- */
+      const SOLVERS = [
+        {
+          url: 'gridlab://solvers/frequency-rocof/',
+          title: 'Frequency, Inertia & RoCoF Sandbox',
+          sub: 'RK4 swing equation • 50/60 Hz trip dynamics & UFLS relay screening',
+          badge: '● V1 • LIVE',
+          canvasTag: '50 Hz CONTINGENCY TRACE',
+          eq: '2H/f₀ · df/dt = ΔP_m − ΔP_e − D·Δf',
+          href: './solvers/frequency-rocof/',
+          kpis: [
+            { label: 'Nadir (Sample)', val: '49.52 Hz', amber: false },
+            { label: 'Initial RoCoF', val: '-0.38 Hz/s', amber: true },
+            { label: 'UFLS Status', val: 'SAFE (>49.0)', amber: false }
+          ]
+        },
+        {
+          url: 'gridlab://solvers/pu-iec60909/',
+          title: 'Per-Unit & IEC 60909 Fault Calculator',
+          sub: '33 kV collector preset • Transformer K_T, Method B κ & peak making i_p',
+          badge: '● V2 • LIVE',
+          canvasTag: '5-CYCLE ASYMMETRICAL i(t)',
+          eq: 'I″_k = c·U_n / (√3·|Z_k|)  |  i_p = κ·√2·I″_k',
+          href: './solvers/pu-iec60909/',
+          kpis: [
+            { label: 'Symmetrical I″k', val: '9.954 kA', amber: false },
+            { label: 'IEC Peak i_p', val: '22.995 kA', amber: true },
+            { label: 'Breaker Class', val: '16 kA (62%)', amber: false }
+          ]
+        },
+        {
+          url: 'gridlab://solvers/weak-grid-scr/',
+          title: 'Weak-Grid & IBR Screening (SCR / WSCR)',
+          sub: '132 kV solar pocket • ERCOT WSCR, exact POI voltage & P–V nose margin',
+          badge: '● V3 • LIVE',
+          canvasTag: 'P–V STABILITY NOSE CURVES',
+          eq: 'WSCR = Σ(S_sc,i·P_i) / (ΣP_i)²',
+          href: './solvers/weak-grid-scr/',
+          kpis: [
+            { label: 'Single SCR', val: '2.25', amber: false },
+            { label: 'ERCOT WSCR', val: '1.25 (WEAK)', amber: true },
+            { label: 'Nose Limit P_max', val: '279.9 MW', amber: false }
+          ]
+        },
+        {
+          url: 'gridlab://solvers/bess-colocation/',
+          title: 'BESS & Co-Location Sizer',
+          sub: '24-hour SoC envelope • POI export cap & solar curtailment recovery',
+          badge: '● V4 • LIVE',
+          canvasTag: '24-H SOC & CURTAILMENT PREVIEW',
+          eq: 'SoC(t+1) = SoC(t) + (η_c·P_ch − P_dis/η_d) / E_cap',
+          href: './solvers/bess-colocation/',
+          kpis: [
+            { label: 'Duration Target', val: '4.0 Hours', amber: false },
+            { label: 'SoC Window', val: '10% – 90%', amber: false },
+            { label: 'Dispatch EFC', val: '1.14 EFC', amber: false }
+          ]
         }
-      });
+      ];
 
-      cards.forEach((c, i) => c.classList.toggle('is-spotlight', i === idx));
-    }
+      let activeIdx = 0;
+      let autoPlay = true;
+      let isHovered = false;
+      let timer = null;
+      let animPhase = 0;
+      const INTERVAL_MS = 4500;
 
-    function startTimer() {
-      clearInterval(timer);
-      if (!autoPlay || isHovered) return;
-      timer = setInterval(() => {
-        setSolver((activeIdx + 1) % SOLVERS.length);
-      }, INTERVAL_MS);
-    }
+      const tabs = document.querySelectorAll('.wb-tab');
+      const cards = document.querySelectorAll('[data-solver-card]');
+      const wbEl = document.getElementById('workbench');
+      const toggleBtn = document.getElementById('cycleToggle');
+      const canvasWrap = document.getElementById('wbCanvasWrap');
+      const canvas = document.getElementById('wbCanvas');
+      const ctx = canvas.getContext('2d');
 
-    function updateCycleUI() {
-      if (autoPlay && !isHovered) {
-        toggleBtn.textContent = '● Auto-Cycle: ON';
-        toggleBtn.classList.remove('paused');
-      } else if (!autoPlay) {
-        toggleBtn.textContent = '❚❚ Auto-Cycle: PAUSED';
-        toggleBtn.classList.add('paused');
-      } else {
-        toggleBtn.textContent = '❚❚ Paused on Hover';
-        toggleBtn.classList.add('paused');
+      function setSolver(idx) {
+        activeIdx = idx;
+        const s = SOLVERS[idx];
+        document.getElementById('wbUrl').textContent = s.url;
+        document.getElementById('wbTitle').textContent = s.title;
+        document.getElementById('wbSub').textContent = s.sub;
+        document.getElementById('wbCanvasTag').textContent = s.canvasTag;
+        document.getElementById('wbEq').textContent = s.eq;
+        document.getElementById('wbBadge').textContent = s.badge;
+        document.getElementById('wbLaunch').href = s.href;
+
+        document.getElementById('wbKpis').innerHTML = s.kpis.map((k) => `
+          <div class="wb-kpi ${k.amber ? 'kpi-amber' : ''}">
+            <div class="wb-kpi-label">${k.label}</div>
+            <div class="wb-kpi-val tabular ${k.amber ? 'amber' : ''}">${k.val}</div>
+          </div>
+        `).join('');
+
+        tabs.forEach((tab, i) => {
+          const bar = tab.querySelector('.wb-progress');
+          tab.classList.toggle('active', i === idx);
+          bar.classList.remove('running', 'paused-bar');
+          void bar.offsetWidth;
+          if (i === idx) bar.classList.add(autoPlay && !isHovered ? 'running' : 'paused-bar');
+        });
+
+        cards.forEach((c, i) => c.classList.toggle('is-spotlight', i === idx));
       }
-      const activeBar = tabs[activeIdx].querySelector('.wb-progress');
-      activeBar.classList.remove('running', 'paused-bar');
-      void activeBar.offsetWidth;
-      activeBar.classList.add(autoPlay && !isHovered ? 'running' : 'paused-bar');
-    }
 
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        setSolver(Number(tab.dataset.idx));
-        startTimer();
-      });
-    });
+      function startTimer() {
+        clearInterval(timer);
+        if (!autoPlay || isHovered) return;
+        timer = setInterval(() => setSolver((activeIdx + 1) % SOLVERS.length), INTERVAL_MS);
+      }
 
-    cards.forEach((card) => {
-      card.addEventListener('mouseenter', () => {
-        const idx = Number(card.dataset.solverCard);
-        if (idx !== activeIdx) {
-          setSolver(idx);
+      function updateCycleUI() {
+        if (autoPlay && !isHovered) {
+          toggleBtn.textContent = '● Auto-Cycle: ON';
+          toggleBtn.classList.remove('paused');
+        } else if (!autoPlay) {
+          toggleBtn.textContent = '❚❚ PAUSED';
+          toggleBtn.classList.add('paused');
+        } else {
+          toggleBtn.textContent = '❚❚ Hover Pause';
+          toggleBtn.classList.add('paused');
+        }
+        const activeBar = tabs[activeIdx].querySelector('.wb-progress');
+        activeBar.classList.remove('running', 'paused-bar');
+        void activeBar.offsetWidth;
+        activeBar.classList.add(autoPlay && !isHovered ? 'running' : 'paused-bar');
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          setSolver(Number(tab.dataset.idx));
           startTimer();
-        }
+        });
       });
-    });
 
-    wbEl.addEventListener('mouseenter', () => {
-      isHovered = true;
-      clearInterval(timer);
-      updateCycleUI();
-    });
-
-    wbEl.addEventListener('mouseleave', () => {
-      isHovered = false;
-      updateCycleUI();
-      startTimer();
-    });
-
-    toggleBtn.addEventListener('click', () => {
-      autoPlay = !autoPlay;
-      updateCycleUI();
-      startTimer();
-    });
-
-    // Cursor-tracking spotlight on cards
-    document.querySelectorAll('.card').forEach((card) => {
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      cards.forEach((card) => {
+        card.addEventListener('mouseenter', () => {
+          const idx = Number(card.dataset.solverCard);
+          if (idx !== activeIdx) {
+            setSolver(idx);
+            startTimer();
+          }
+        });
       });
-    });
 
-    // Animated Canvas Waveform Renderer
-    function resizeCanvas() {
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
+      wbEl.addEventListener('mouseenter', () => { isHovered = true; clearInterval(timer); updateCycleUI(); });
+      wbEl.addEventListener('mouseleave', () => { isHovered = false; updateCycleUI(); startTimer(); });
+      toggleBtn.addEventListener('click', () => { autoPlay = !autoPlay; updateCycleUI(); startTimer(); });
 
-    function drawGrid(w, h) {
-      ctx.strokeStyle = 'rgba(125, 224, 212, 0.09)';
-      ctx.lineWidth = 1;
-      for (let x = 24; x < w; x += 38) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      /* Cursor-Tracking Specular Sheen */
+      document.querySelectorAll('.glass-sheen').forEach((el) => {
+        el.addEventListener('mousemove', (e) => {
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          el.style.setProperty('--my', `${e.clientY - r.top}px`);
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         4. 60 FPS GLOWING OSCILLOSCOPE CANVAS WITH RESIZEOBSERVER
+         ---------------------------------------------------------------------- */
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      for (let y = 20; y < h; y += 32) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+
+      if (typeof ResizeObserver !== 'undefined' && canvasWrap) {
+        const ro = new ResizeObserver(() => resizeCanvas());
+        ro.observe(canvasWrap);
       }
-    }
+      window.addEventListener('resize', resizeCanvas);
 
-    function renderFrame() {
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      if (w > 0 && h > 0) {
-        ctx.clearRect(0, 0, w, h);
-        drawGrid(w, h);
-        animPhase += 0.028;
+      function drawGrid(w, h) {
+        ctx.strokeStyle = 'rgba(125, 224, 212, 0.08)';
+        ctx.lineWidth = 1;
+        for (let x = 24; x < w; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 20; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      }
 
-        if (activeIdx === 0) {
-          // Solver 01: 50 Hz Frequency Nadir & Recovery
-          const baseY = h * 0.28;
-          ctx.setLineDash([5, 5]);
-          ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
-          ctx.beginPath(); ctx.moveTo(14, h * 0.78); ctx.lineTo(w - 14, h * 0.78); ctx.stroke();
-          ctx.setLineDash([]);
+      function renderFrame() {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (w > 0 && h > 0) {
+          ctx.clearRect(0, 0, w, h);
+          drawGrid(w, h);
+          animPhase += 0.026;
 
-          ctx.strokeStyle = '#14B8A6';
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          const sweep = (Math.sin(animPhase * 0.7) * 0.04 + 1);
-          for (let i = 0; i <= 160; i++) {
-            const t = i / 160;
-            const x = 14 + t * (w - 28);
-            const drop = t < 0.08 ? 0 : Math.exp(-(t - 0.08) * 3.2) * Math.sin((t - 0.08) * 5.2) * 0.95 + (1 - Math.exp(-(t - 0.08) * 4)) * 0.28;
-            const y = baseY + Math.max(0, drop) * (h * 0.52) * sweep;
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
+          if (activeIdx === 0) {
+            const baseY = h * 0.26;
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(12, h * 0.78); ctx.lineTo(w - 12, h * 0.78); ctx.stroke();
+            ctx.setLineDash([]);
 
-          // Pulsing nadir dot
-          const nx = 14 + 0.34 * (w - 28);
-          const ny = baseY + 0.52 * (h * 0.52) * sweep + 12;
-          ctx.fillStyle = '#EF4444';
-          ctx.beginPath(); ctx.arc(nx, ny, 5, 0, Math.PI * 2); ctx.fill();
-        } else if (activeIdx === 1) {
-          // Solver 02: Asymmetrical 5-cycle Fault Current + DC Offset
-          const midY = h * 0.56;
-          // Peak dashed red line
-          ctx.setLineDash([5, 5]);
-          ctx.strokeStyle = 'rgba(239, 68, 68, 0.7)';
-          ctx.beginPath(); ctx.moveTo(14, h * 0.17); ctx.lineTo(w - 14, h * 0.17); ctx.stroke();
-          ctx.setLineDash([]);
-
-          // Amber DC offset
-          ctx.setLineDash([6, 4]);
-          ctx.strokeStyle = '#F59E0B';
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          for (let i = 0; i <= 160; i++) {
-            const t = i / 160;
-            const x = 14 + t * (w - 28);
-            const y = midY - Math.exp(-t * 3.8) * (h * 0.30);
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          // Teal asymmetrical sine wave
-          ctx.strokeStyle = '#14B8A6';
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          const drift = Math.sin(animPhase) * 0.03;
-          for (let i = 0; i <= 200; i++) {
-            const t = i / 200;
-            const x = 14 + t * (w - 28);
-            const dc = Math.exp(-t * 3.8);
-            const ac = -Math.cos(t * Math.PI * 10 + drift);
-            const y = midY - (dc + ac) * (h * 0.24);
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-        } else if (activeIdx === 2) {
-          // Solver 03: P-V Nose Curves (3 Q/P modes)
-          const curves = [
-            { color: '#7DE0D4', xMax: 0.56, lift: -0.04 },
-            { color: '#14B8A6', xMax: 0.72, lift:  0.03 },
-            { color: '#F59E0B', xMax: 0.90, lift:  0.14 }
-          ];
-          const baseY = h * 0.44;
-          ctx.setLineDash([5, 5]);
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-          ctx.beginPath(); ctx.moveTo(14, baseY - 22); ctx.lineTo(w - 14, baseY - 22); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(14, baseY + 22); ctx.lineTo(w - 14, baseY + 22); ctx.stroke();
-          ctx.setLineDash([]);
-
-          curves.forEach((c) => {
-            ctx.strokeStyle = c.color;
-            ctx.lineWidth = 2.2;
+            ctx.save();
+            ctx.shadowColor = 'rgba(45, 212, 191, 0.65)';
+            ctx.shadowBlur = 10;
+            ctx.strokeStyle = '#2DD4BF';
+            ctx.lineWidth = 2.6;
             ctx.beginPath();
-            for (let i = 0; i <= 100; i++) {
-              const u = i / 100; // 0 -> 1 upper, nose at 1
-              const px = 18 + (1 - Math.pow(1 - u, 2)) * (w - 36) * c.xMax;
-              const py = baseY - Math.sin(u * Math.PI * 0.85) * (h * c.lift) + Math.pow(u, 3) * (h * 0.20);
-              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-            }
-            for (let i = 100; i >= 35; i--) {
-              const u = i / 100;
-              const px = 18 + (1 - Math.pow(1 - u, 2)) * (w - 36) * c.xMax;
-              const py = baseY + (h * 0.20) + (1 - u) * (h * 0.55);
-              ctx.lineTo(px, py);
+            const sweep = Math.sin(animPhase * 0.7) * 0.035 + 1;
+            for (let i = 0; i <= 160; i++) {
+              const t = i / 160;
+              const x = 12 + t * (w - 24);
+              const drop = t < 0.08 ? 0 : Math.exp(-(t - 0.08) * 3.2) * Math.sin((t - 0.08) * 5.2) * 0.95 + (1 - Math.exp(-(t - 0.08) * 4)) * 0.28;
+              const y = baseY + Math.max(0, drop) * (h * 0.52) * sweep;
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
             ctx.stroke();
-          });
+            ctx.restore();
 
-          // Operating point pulse
-          const ox = 18 + 0.56 * (w - 36);
-          const oy = baseY + 4;
-          const r = 5 + Math.sin(animPhase * 2) * 1.4;
-          ctx.fillStyle = '#EF4444';
-          ctx.beginPath(); ctx.arc(ox, oy, r, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 1.6; ctx.stroke();
-        } else {
-          // Solver 04: 24-hour BESS SoC & Solar Curtailment Shave
-          ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
-          ctx.beginPath();
-          ctx.moveTo(14, h - 18);
-          for (let i = 0; i <= 120; i++) {
-            const t = i / 120;
-            const x = 14 + t * (w - 28);
-            const solar = Math.max(0, Math.sin((t - 0.2) * Math.PI * 1.65));
-            const y = h - 18 - solar * (h * 0.68);
-            ctx.lineTo(x, y);
+            const nx = 12 + 0.34 * (w - 24);
+            const ny = baseY + 0.52 * (h * 0.52) * sweep + 12;
+            ctx.fillStyle = '#EF4444';
+            ctx.beginPath(); ctx.arc(nx, ny, 4.8 + Math.sin(animPhase * 2) * 1.1, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 1.5; ctx.stroke();
+          } else if (activeIdx === 1) {
+            const midY = h * 0.56;
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.75)';
+            ctx.beginPath(); ctx.moveTo(12, h * 0.16); ctx.lineTo(w - 12, h * 0.16); ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            for (let i = 0; i <= 160; i++) {
+              const t = i / 160;
+              const x = 12 + t * (w - 24);
+              const y = midY - Math.exp(-t * 3.8) * (h * 0.31);
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(45, 212, 191, 0.6)';
+            ctx.shadowBlur = 9;
+            ctx.strokeStyle = '#2DD4BF';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            const drift = Math.sin(animPhase) * 0.03;
+            for (let i = 0; i <= 200; i++) {
+              const t = i / 200;
+              const x = 12 + t * (w - 24);
+              const y = midY - (Math.exp(-t * 3.8) - Math.cos(t * Math.PI * 10 + drift)) * (h * 0.24);
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          } else if (activeIdx === 2) {
+            const curves = [
+              { color: '#7DE0D4', xMax: 0.56, lift: -0.04 },
+              { color: '#2DD4BF', xMax: 0.72, lift: 0.03 },
+              { color: '#F59E0B', xMax: 0.90, lift: 0.14 }
+            ];
+            const baseY = h * 0.44;
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+            ctx.beginPath(); ctx.moveTo(12, baseY - 22); ctx.lineTo(w - 12, baseY - 22); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(12, baseY + 22); ctx.lineTo(w - 12, baseY + 22); ctx.stroke();
+            ctx.setLineDash([]);
+
+            curves.forEach((c) => {
+              ctx.save();
+              ctx.shadowColor = c.color;
+              ctx.shadowBlur = 7;
+              ctx.strokeStyle = c.color;
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              for (let i = 0; i <= 100; i++) {
+                const u = i / 100;
+                const px = 16 + (1 - Math.pow(1 - u, 2)) * (w - 32) * c.xMax;
+                const py = baseY - Math.sin(u * Math.PI * 0.85) * (h * c.lift) + Math.pow(u, 3) * (h * 0.20);
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              for (let i = 100; i >= 35; i--) {
+                const u = i / 100;
+                const px = 16 + (1 - Math.pow(1 - u, 2)) * (w - 32) * c.xMax;
+                const py = baseY + (h * 0.20) + (1 - u) * (h * 0.55);
+                ctx.lineTo(px, py);
+              }
+              ctx.stroke();
+              ctx.restore();
+            });
+
+            const ox = 16 + 0.56 * (w - 32);
+            const oy = baseY + 4;
+            ctx.fillStyle = '#EF4444';
+            ctx.beginPath(); ctx.arc(ox, oy, 5 + Math.sin(animPhase * 2) * 1.3, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 1.6; ctx.stroke();
+          } else {
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+            ctx.beginPath();
+            ctx.moveTo(12, h - 16);
+            for (let i = 0; i <= 120; i++) {
+              const t = i / 120;
+              const x = 12 + t * (w - 24);
+              const solar = Math.max(0, Math.sin((t - 0.2) * Math.PI * 1.65));
+              ctx.lineTo(x, h - 16 - solar * (h * 0.68));
+            }
+            ctx.lineTo(w - 12, h - 16);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(12, h * 0.42); ctx.lineTo(w - 12, h * 0.42); ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(125, 224, 212, 0.7)';
+            ctx.shadowBlur = 10;
+            ctx.strokeStyle = '#7DE0D4';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+              const t = i / 120;
+              const x = 12 + t * (w - 24);
+              const soc = 0.22 + 0.62 * Math.exp(-Math.pow((t - 0.58) / 0.22, 2));
+              const y = h - 16 - soc * (h * 0.72);
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
           }
-          ctx.lineTo(w - 14, h - 18);
-          ctx.closePath();
-          ctx.fill();
-
-          // POI cap line
-          ctx.setLineDash([6, 4]);
-          ctx.strokeStyle = '#F59E0B';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(14, h * 0.42); ctx.lineTo(w - 14, h * 0.42); ctx.stroke();
-          ctx.setLineDash([]);
-
-          // Teal SoC curve
-          ctx.strokeStyle = '#7DE0D4';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          for (let i = 0; i <= 120; i++) {
-            const t = i / 120;
-            const x = 14 + t * (w - 28);
-            const soc = 0.22 + 0.62 * Math.exp(-Math.pow((t - 0.58) / 0.22, 2));
-            const y = h - 18 - soc * (h * 0.72);
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
         }
+        requestAnimationFrame(renderFrame);
       }
-      requestAnimationFrame(renderFrame);
-    }
 
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-    setSolver(0);
-    startTimer();
-    renderFrame();
+      /* ----------------------------------------------------------------------
+         5. ⌘K / CTRL+K COMMAND PALETTE WITH ARROW-KEY NAVIGATION
+         ---------------------------------------------------------------------- */
+      const cmdOverlay = document.getElementById('cmdOverlay');
+      const cmdInput = document.getElementById('cmdInput');
+      const cmdList = document.getElementById('cmdList');
+      let filteredCommands = [];
+      let selectedCmdIdx = 0;
+
+      const COMMANDS = [
+        { label: '01. Frequency, Inertia & RoCoF Sandbox', cat: 'Live Solver', run: () => { window.location.href = './solvers/frequency-rocof/'; } },
+        { label: '02. Per-Unit & IEC 60909 Fault Calculator', cat: 'Live Solver', run: () => { window.location.href = './solvers/pu-iec60909/'; } },
+        { label: '03. Weak-Grid & IBR Screening (SCR / WSCR)', cat: 'Live Solver', run: () => { window.location.href = './solvers/weak-grid-scr/'; } },
+        { label: '04. BESS & Co-Location Sizer', cat: 'Live Solver', run: () => { window.location.href = './solvers/bess-colocation/'; } },
+        { label: 'Drone Control Engineering Simulator (5 Cases)', cat: 'Control Lab', run: () => { window.location.href = './solvers/drone-control/'; } },
+        { label: 'AIR MATLAB Verification Pack v1.0 (€29)', cat: 'Toolkit', run: () => { window.open('https://gururishi.gumroad.com/l/air-matlab-pack-v1', '_blank', 'noopener'); } },
+        { label: 'Jump to Phase 2 Roadmap (Solvers 05–07)', cat: 'Section', run: () => { window.location.hash = '#upcoming'; } },
+        { label: 'Global Power Brief — Daily Grid News', cat: 'Substack', run: () => { window.open('https://airpulse.substack.com/s/global-power-brief', '_blank', 'noopener'); } },
+        { label: 'AIR MATLAB — Engineering Code Series', cat: 'Substack', run: () => { window.open('https://airpulse.substack.com/s/air-matlab', '_blank', 'noopener'); } },
+        { label: 'Power Engineering from Scratch', cat: 'Substack', run: () => { window.open('https://airpulse.substack.com/s/from-scratch', '_blank', 'noopener'); } },
+        { label: 'Follow on X (@airforpulse)', cat: 'Social', run: () => { window.open('https://x.com/airforpulse', '_blank', 'noopener'); } },
+        { label: 'LinkedIn — AIR | Power Engineering', cat: 'Social', run: () => { window.open('https://www.linkedin.com/company/airforpulse/', '_blank', 'noopener'); } },
+        { label: 'GitHub Repository (air-gridlab)', cat: 'Code', run: () => { window.open('https://github.com/gururishi369-ai/air-gridlab', '_blank', 'noopener'); } },
+        { label: 'Toggle Workbench Auto-Cycle (ON / PAUSED)', cat: 'Action', run: () => { autoPlay = !autoPlay; updateCycleUI(); startTimer(); } }
+      ];
+
+      function renderCommands(q) {
+        const term = (q || '').toLowerCase().trim();
+        filteredCommands = COMMANDS.filter((c) => !term || c.label.toLowerCase().includes(term) || c.cat.toLowerCase().includes(term));
+        selectedCmdIdx = 0;
+        cmdList.innerHTML = '';
+        filteredCommands.forEach((c, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cmd-item' + (idx === selectedCmdIdx ? ' is-selected' : '');
+          btn.innerHTML = `<span>${c.label}</span><span class="cmd-cat">${c.cat}</span>`;
+          btn.addEventListener('click', () => { closeCmd(); c.run(); });
+          btn.addEventListener('mouseenter', () => {
+            selectedCmdIdx = idx;
+            updateCmdSelection();
+          });
+          cmdList.appendChild(btn);
+        });
+      }
+
+      function updateCmdSelection() {
+        const items = cmdList.querySelectorAll('.cmd-item');
+        items.forEach((el, i) => {
+          el.classList.toggle('is-selected', i === selectedCmdIdx);
+          if (i === selectedCmdIdx) el.scrollIntoView({ block: 'nearest' });
+        });
+      }
+
+      function openCmd() {
+        closeDrawer();
+        cmdOverlay.classList.add('open');
+        cmdOverlay.setAttribute('aria-hidden', 'false');
+        cmdInput.value = '';
+        renderCommands('');
+        setTimeout(() => cmdInput.focus(), 30);
+      }
+
+      function closeCmd() {
+        cmdOverlay.classList.remove('open');
+        cmdOverlay.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('cmdTrigger').addEventListener('click', openCmd);
+      document.getElementById('cmdClose').addEventListener('click', closeCmd);
+      cmdOverlay.addEventListener('click', (e) => { if (e.target === cmdOverlay) closeCmd(); });
+      cmdInput.addEventListener('input', () => renderCommands(cmdInput.value));
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (cmdOverlay.classList.contains('open')) closeCmd(); else openCmd();
+        } else if (cmdOverlay.classList.contains('open')) {
+          if (e.key === 'Escape') {
+            closeCmd();
+          } else if (e.key === 'ArrowDown' && filteredCommands.length) {
+            e.preventDefault();
+            selectedCmdIdx = (selectedCmdIdx + 1) % filteredCommands.length;
+            updateCmdSelection();
+          } else if (e.key === 'ArrowUp' && filteredCommands.length) {
+            e.preventDefault();
+            selectedCmdIdx = (selectedCmdIdx - 1 + filteredCommands.length) % filteredCommands.length;
+            updateCmdSelection();
+          } else if (e.key === 'Enter' && filteredCommands[selectedCmdIdx]) {
+            e.preventDefault();
+            const cmd = filteredCommands[selectedCmdIdx];
+            closeCmd();
+            cmd.run();
+          }
+        }
+      });
+
+      /* Boot */
+      window.onload = function () {
+        resizeCanvas();
+        setSolver(0);
+        startTimer();
+        renderFrame();
+      };
+    })();
   </script>
 </body>
 </html>
